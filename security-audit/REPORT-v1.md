@@ -1,6 +1,6 @@
 # Report, v1 layout
 
-The blue layout used before the monochrome one, kept so a report delivered in it keeps its look when a follow-up report must match it. Use it only with `--v1-layout`. Build the report from a copy of [`template-v1.html`](template-v1.html); files, writing rules and the render check are those of [`REPORT.md`](REPORT.md).
+The blue layout used before the monochrome one, kept so a report delivered in it keeps its look when a follow-up report must match it. Use it only with `--v1-layout`. Build the report from a copy of [`template-v1.html`](template-v1.html); files, writing rules and the render check are those of [`REPORT-v2.md`](REPORT-v2.md).
 
 ## Sections, in order
 
@@ -14,4 +14,4 @@ The blue layout used before the monochrome one, kept so a report delivered in it
 
 ## Verdict card
 
-Rows as in [`REPORT.md`](REPORT.md#verdict-per-site). Badges: `b-ok` green for safe, `b-warn` orange for safe with an action pending, `b-bad` red for compromised or exposed, `b-info` blue for who handles an open item. One muted line under the rows gives the main reason.
+Rows as in [`REPORT-v2.md`](REPORT-v2.md#verdict-per-site). Badges: `b-ok` green for safe, `b-warn` orange for safe with an action pending, `b-bad` red for compromised or exposed, `b-info` blue for who handles an open item. One muted line under the rows gives the main reason.

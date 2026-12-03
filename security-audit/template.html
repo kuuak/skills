@@ -4,179 +4,183 @@
 <meta charset="utf-8">
 <title>Rapport d'incident — [CVE ids] — [Client]</title>
 <style>
+  /* House font: render.sh inlines fonts/InstrumentSans-Variable.woff2 in place of this url; keep it as is. */
+  @font-face { font-family: "Instrument Sans"; src: url("instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; }
   :root {
     --ink: #161616;
-    --muted: #8a8a8a;
-    --line: #d9d9d9;
-    --dark: #161616;
-    --dark-muted: #9a9a9a;
+    --gray: #6e6e6e;
+    --muted: #b8b8b8;
+    --line: #e1e1e1;
+    --dark: #1a1a1a;
+    --dark-gray: #8c8c8c;
     --dark-line: #3a3a3a;
-    --mono: "Liberation Mono", "Courier New", Courier, monospace;
+    --green: #008844;
+    --purple: #5f55ee;
+    --slate: #87909e;
+    --coral: #f26b5b;
+    --sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
   @page {
     size: A4;
-    margin: 22mm 17mm 20mm 17mm;
-    @top-left { content: "[Client], rapport d'incident · confidentiel"; font: 6.8pt var(--mono); color: var(--muted); vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: .4pt solid var(--line); }
-    @top-center { content: ""; vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: .4pt solid var(--line); }
-    @top-right { content: "[Mois aaaa]"; font: 6.8pt var(--mono); color: var(--muted); vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: .4pt solid var(--line); }
-    @bottom-left { content: "superhuit.ch"; font: 6.8pt var(--mono); color: var(--muted); vertical-align: top; padding-top: 2.5mm; border-top: .4pt solid var(--line); }
-    @bottom-center { content: ""; vertical-align: top; padding-top: 2.5mm; border-top: .4pt solid var(--line); }
-    @bottom-right { content: counter(page) " / " counter(pages); font: 6.8pt var(--mono); color: var(--muted); vertical-align: top; padding-top: 2.5mm; border-top: .4pt solid var(--line); }
+    margin: 22mm 16mm 20mm 16mm;
+    @top-left { content: "[Client], rapport d'incident · confidentiel"; font: 6.8pt var(--sans); color: var(--gray); vertical-align: bottom; padding-bottom: 3mm; border-bottom: .5pt solid var(--line); }
+    @top-center { content: ""; vertical-align: bottom; padding-bottom: 3mm; border-bottom: .5pt solid var(--line); }
+    @top-right { content: "[Mois aaaa]"; font: 6.8pt var(--sans); color: var(--gray); vertical-align: bottom; padding-bottom: 3mm; border-bottom: .5pt solid var(--line); }
+    @bottom-left { content: "superhuit.ch"; font: 6.8pt var(--sans); color: var(--gray); vertical-align: top; padding-top: 3mm; border-top: .5pt solid var(--line); }
+    @bottom-center { content: ""; vertical-align: top; padding-top: 3mm; border-top: .5pt solid var(--line); }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 6.8pt var(--sans); color: var(--gray); vertical-align: top; padding-top: 3mm; border-top: .5pt solid var(--line); }
   }
   @page cover { margin: 0; }
   @page dark {
     background: var(--dark);
-    @top-left { border-bottom-color: var(--dark-line); }
+    @top-left { color: var(--dark-gray); border-bottom-color: var(--dark-line); }
     @top-center { border-bottom-color: var(--dark-line); }
-    @top-right { border-bottom-color: var(--dark-line); }
-    @bottom-left { border-top-color: var(--dark-line); }
+    @top-right { color: var(--dark-gray); border-bottom-color: var(--dark-line); }
+    @bottom-left { color: var(--dark-gray); border-top-color: var(--dark-line); }
     @bottom-center { border-top-color: var(--dark-line); }
-    @bottom-right { border-top-color: var(--dark-line); }
+    @bottom-right { color: var(--dark-gray); border-top-color: var(--dark-line); }
+  }
+  @page closing {
+    background: var(--dark);
+    @top-left { color: var(--dark-gray); border-bottom-color: var(--dark-line); }
+    @top-center { border-bottom-color: var(--dark-line); }
+    @top-right { color: var(--dark-gray); border-bottom-color: var(--dark-line); }
+    @bottom-left { content: "© [aaaa] Superhuit"; color: var(--dark-gray); border-top-color: var(--dark-line); }
+    @bottom-center { border-top-color: var(--dark-line); }
+    @bottom-right { color: var(--dark-gray); border-top-color: var(--dark-line); }
   }
   * { box-sizing: border-box; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body {
-    margin: 0;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 8.8pt;
-    line-height: 1.5;
-    color: var(--ink);
-  }
+  body { margin: 0; font-family: var(--sans); font-size: 8.7pt; line-height: 1.5; color: var(--ink); font-kerning: normal; }
   p { margin: 0 0 2.4mm; }
   ul { margin: 0 0 3mm; padding-left: 4.5mm; }
   li { margin: 0 0 1.2mm; }
-  strong { font-weight: 600; }
+  strong, b { font-weight: 600; }
   a { color: inherit; text-decoration: none; }
-  .mono { font-family: var(--mono); font-size: 6.8pt; color: var(--muted); }
-  .bar { width: 62mm; height: 2.6pt; background: currentColor; margin: 7mm 0 4mm; }
+  .gray { color: var(--gray); }
+  .nw { white-space: nowrap; }
 
   /* Cover: one full dark page */
-  .cover {
-    page: cover;
-    position: relative;
-    width: 210mm; height: 297mm;
-    background: var(--dark);
-    color: #fff;
-    overflow: hidden;
-  }
-  .cover .brand { position: absolute; top: 18mm; left: 18mm; border: 1pt solid #fff; padding: 2.4mm 7mm; font-size: 9pt; letter-spacing: .02em; }
-  .cover .kind { position: absolute; top: 21mm; right: 18mm; font: 6.8pt var(--mono); color: var(--dark-muted); }
-  .cover .side {
-    position: absolute; left: 7mm; bottom: 60mm;
-    transform: rotate(-90deg); transform-origin: left top;
-    font: 6pt var(--mono); letter-spacing: .14em; color: var(--dark-muted); white-space: nowrap; word-spacing: 6mm;
-  }
-  .cover .name { position: absolute; top: 74mm; left: 19mm; right: 18mm; }
-  .cover h1 { font-size: 66pt; font-weight: 400; line-height: 1; margin: 0; letter-spacing: -.02em; }
-  .cover .subject { font-size: 13pt; line-height: 1.35; color: var(--dark-muted); margin: 2mm 0 0; max-width: 150mm; }
-  .cover .topics { position: absolute; top: 140mm; left: 19mm; right: 18mm; }
-  .cover .topics div { font-size: 24pt; line-height: 1.22; }
-  .cover .topics sup { font-size: 9pt; margin-left: 1.5mm; vertical-align: 11pt; color: var(--dark-muted); }
-  .cover .topics p { font-size: 8.4pt; color: var(--dark-muted); margin: 7mm 0 0; max-width: 140mm; }
-  .cover .bottom { position: absolute; left: 18mm; right: 18mm; bottom: 14mm; }
-  .cover .bottom .bar { margin: 0 0 8mm; background: #fff; }
-  .cover .bottom div { display: flex; justify-content: space-between; font: 6.8pt var(--mono); color: var(--dark-muted); }
+  .cover { page: cover; position: relative; width: 210mm; height: 297mm; background: var(--dark); color: #fff; overflow: hidden; }
+  .cover .brand { position: absolute; top: 12.5mm; left: 16mm; font-size: 12.5pt; font-weight: 700; letter-spacing: -.01em; }
+  .cover .kind { position: absolute; top: 13.5mm; right: 16mm; font-size: 6.8pt; color: var(--dark-gray); }
+  .cover h1 { position: absolute; top: 87mm; left: 15.5mm; right: 16mm; margin: 0; font-size: 66pt; font-weight: 400; line-height: .95; letter-spacing: -.035em; }
+  .cover .subject { position: absolute; top: 112mm; left: 16mm; right: 40mm; margin: 0; font-size: 9.3pt; color: var(--dark-gray); }
+  .cover .topics { position: absolute; top: 143mm; left: 16mm; right: 16mm; }
+  .cover .topics div { font-size: 23pt; line-height: 1.27; letter-spacing: -.01em; }
+  .cover .topics sup { font-size: 7pt; margin-left: 1.2mm; vertical-align: 12pt; letter-spacing: 0; }
+  .cover .foot { position: absolute; left: 16mm; right: 16mm; bottom: 24mm; margin: 0; font-size: 7.5pt; color: var(--dark-gray); }
+  .cover .month { position: absolute; right: 16mm; bottom: 14mm; margin: 0; font-size: 6.8pt; color: var(--dark-gray); }
 
   /* Sections */
   section { break-before: page; }
   section.dark { page: dark; color: #fff; }
-  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; margin: 4mm 0 6mm; break-after: avoid; }
-  h2 { font-size: 34pt; font-weight: 400; line-height: 1.05; margin: 0; letter-spacing: -.015em; }
-  .prio { font-size: 7.6pt; white-space: nowrap; padding-bottom: 1.5mm; }
-  .prio i { display: inline-block; width: 2.5mm; height: 2.5mm; border: .8pt solid currentColor; border-radius: 50%; margin-right: .6mm; vertical-align: -.3mm; }
-  .prio i.on { background: currentColor; }
-  .prio span { margin-left: 1.5mm; }
-  .dark .prio span, .dark .muted { color: var(--dark-muted); }
-  .lead { font-size: 14pt; line-height: 1.38; margin: 0 0 6mm; }
-  h3 { font-size: 11pt; font-weight: 400; margin: 6mm 0 2mm; break-after: avoid; }
-  .muted { color: var(--muted); }
-  .body p, .body li { text-align: justify; hyphens: auto; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; margin: 6mm 0 7mm; break-after: avoid; }
+  h2 { font-size: 35pt; font-weight: 400; line-height: 1.02; margin: 0; letter-spacing: -.03em; }
+  h2 sup { font-size: 11pt; vertical-align: 21pt; margin-left: 1mm; letter-spacing: 0; }
+  /* Priority: three small dots, the filled ones in ink */
+  .prio { font-size: 7.2pt; white-space: nowrap; padding-bottom: 1.2mm; }
+  .prio i { display: inline-block; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: #d0d0d0; margin-right: .5mm; vertical-align: .2mm; }
+  .prio i.on { background: var(--ink); }
+  .prio span { margin-left: 1.8mm; }
+  .lead { font-size: 15pt; line-height: 1.33; letter-spacing: -.01em; margin: 0 0 4.5mm; max-width: 152mm; }
+  .body p, .body li { max-width: 165mm; }
+  /* Subtitle: full-width rule, optional gray suffix in <small> */
+  h3 { font-size: 11.3pt; font-weight: 500; margin: 8mm 0 3mm; padding-top: 2.6mm; border-top: 1pt solid var(--ink); break-after: avoid; letter-spacing: -.005em; }
+  h3 small { font-size: 8.3pt; font-weight: 400; color: var(--gray); margin-left: 2mm; letter-spacing: 0; }
+  .footnote { font-size: 7.2pt; color: var(--gray); margin: 3mm 0 0; }
 
-  /* Key figures */
-  .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin: 6mm 0 2mm; break-inside: avoid; }
-  .figures strong { display: block; font-size: 46pt; font-weight: 400; line-height: 1; letter-spacing: -.02em; }
-  .figures span { display: block; font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
-  .dark .figures span { color: var(--dark-muted); }
+  /* KPI row (summary): label above, figure below; decimals in <small>, unit in <em> */
+  .kpis { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 3.5mm; margin: 7mm 0 2mm; break-inside: avoid; }
+  .kpis div { border-top: 1pt solid var(--ink); padding-top: 1.6mm; }
+  .kpis > div > span { display: block; font-size: 6.8pt; color: var(--gray); }
+  .kpis strong { display: block; font-size: 31pt; font-weight: 400; line-height: 1.05; letter-spacing: -.02em; margin-top: 1mm; white-space: nowrap; word-spacing: .08em; }
+  .kpis strong small { font-size: 15.5pt; letter-spacing: -.01em; }
+  .kpis strong em { font-style: normal; font-size: 9pt; margin-left: .8mm; letter-spacing: 0; }
+  .kpis .muted strong { color: var(--muted); }
 
-  /* Verdict per site, two per row */
-  .verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 8mm; margin: 2mm 0 4mm; }
-  .verdict { border-top: .6pt solid var(--ink); padding-top: 2.5mm; break-inside: avoid; }
-  .verdict h4 { font-size: 11pt; font-weight: 400; margin: 0; }
-  .verdict .where { font: 6.8pt var(--mono); color: var(--muted); margin: .8mm 0 2.5mm; }
-  .verdict .row { display: flex; justify-content: space-between; align-items: center; gap: 3mm; padding: 1.5mm 0; border-top: .4pt solid var(--line); font-size: 8.4pt; }
-  .verdict p { font-size: 8pt; color: var(--muted); margin: 2.5mm 0 0; }
-  /* States: filled for compromised or exposed, outlined for safe with an action pending, plain for safe */
-  .state { display: inline-block; font-size: 7.6pt; line-height: 1.3; padding: .5mm 2mm; border: .8pt solid transparent; border-radius: 9pt; white-space: nowrap; }
-  .s-bad { background: var(--ink); color: #fff; }
-  .s-warn { border-color: var(--ink); }
-  .s-ok { color: var(--muted); padding-right: 0; }
+  /* Big figures (analysis sections): caption below */
+  .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin: 6mm 0 4mm; break-inside: avoid; }
+  .figures strong { display: block; font-size: 52pt; font-weight: 400; line-height: 1; letter-spacing: -.02em; white-space: nowrap; word-spacing: .08em; }
+  .figures strong small { font-size: 22pt; letter-spacing: -.01em; }
+  .figures > div > span { display: block; font-size: 7.6pt; margin-top: 2mm; max-width: 52mm; }
 
-  /* Notes */
-  .note { border-left: 2.6pt solid currentColor; padding: .5mm 0 .5mm 4mm; margin: 4mm 0; break-inside: avoid; }
-  .note.alert { border: 0; background: var(--ink); color: #fff; padding: 4mm 5mm; }
-  .dark .note.alert { background: #fff; color: var(--ink); }
+  /* Status: a dot before the label. s-ok green, s-warn purple, s-bad coral, s-todo slate */
+  .state { white-space: nowrap; }
+  .state::before { content: ""; display: inline-block; width: 1.75mm; height: 1.75mm; border-radius: 50%; margin-right: 1.4mm; vertical-align: .1mm; background: var(--slate); }
+  .s-ok::before { background: var(--green); }
+  .s-warn::before { background: var(--purple); }
+  .s-bad::before { background: var(--coral); }
+  .s-todo::before { background: var(--slate); }
 
   /* Tables */
-  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.4pt; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 8.3pt; }
   table.keep { break-inside: avoid; }
   thead { display: table-header-group; }
-  th { text-align: left; font: 6.8pt var(--mono); color: var(--muted); font-weight: 400; padding: 0 2mm 2mm 0; border-bottom: .6pt solid var(--ink); }
-  td { padding: 1.6mm 2mm 1.6mm 0; border-bottom: .4pt solid var(--line); vertical-align: top; }
+  th { text-align: left; font-size: 6.8pt; font-weight: 400; color: var(--gray); padding: 0 2mm 1.4mm 0; border-bottom: .5pt solid var(--line); }
+  td { padding: 1.35mm 2mm 1.35mm 0; border-bottom: .5pt solid var(--line); vertical-align: top; }
+  th.r, td.r { text-align: right; padding-right: 0; white-space: nowrap; }
   tr { break-inside: avoid; }
-  td.date { font-family: var(--mono); font-size: 7.6pt; white-space: nowrap; }
+  td.date { color: var(--gray); white-space: nowrap; }
+  td.label { color: var(--gray); font-size: 7.6pt; }
+  /* Synthèse: one tbody per site, its row first, then one row per check */
+  table.synth tbody { break-inside: avoid; }
+  table.synth tr.site td { font-weight: 500; padding-top: 2.6mm; }
+  table.synth tr.site td:nth-child(2) { font-weight: 400; }
+  table.synth tr.site small { display: block; font-size: 7.2pt; font-weight: 400; color: var(--gray); }
+  table.synth td.check { padding-left: 4mm; color: var(--gray); }
+
+  /* Notes */
+  .note { font-size: 8.3pt; margin: 4mm 0; padding-left: 3.5mm; border-left: 1pt solid var(--ink); break-inside: avoid; max-width: 165mm; }
+  .note.alert { border-left: 2pt solid var(--coral); }
 
   /* Other findings, two per row */
-  .findings { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm; }
-  .finding { border-top: .6pt solid var(--line); padding-top: 2mm; break-inside: avoid; }
+  .findings { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 8mm; }
+  .finding { border-top: 1pt solid var(--ink); padding-top: 2.2mm; break-inside: avoid; }
+  .finding .top { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
   .finding .num { font-size: 15pt; line-height: 1; letter-spacing: -.02em; }
-  /* Status at the top right of each finding: s-done (light, ticked) once handled, s-warn while open */
-  .finding .top { display: flex; justify-content: space-between; align-items: center; gap: 3mm; }
-  .finding.done h4, .finding.done p { color: var(--muted); }
-  .state.s-done { background: transparent; border-color: var(--line); color: var(--ink); }
-  .state.s-done::before { content: "✓ "; }
-  .finding h4 { font-size: 9.6pt; font-weight: 400; line-height: 1.3; margin: 1mm 0 1.4mm; }
+  .finding .state { font-size: 7.6pt; }
+  .finding h4 { font-size: 9.8pt; font-weight: 500; line-height: 1.3; margin: 1.4mm 0 1.2mm; }
   .finding p { font-size: 8pt; line-height: 1.45; margin: 0; }
+  .finding.done h4, .finding.done p { color: var(--gray); }
 
-  /* Checklists */
-  ul.check { list-style: none; padding-left: 0; }
-  ul.check li { position: relative; padding: 1.3mm 0 1.3mm 7mm; margin: 0; border-bottom: .4pt solid var(--line); break-inside: avoid; }
-  ul.check li::before { content: ""; position: absolute; left: 0; top: 2mm; width: 3.6mm; height: 3.6mm; border: .8pt solid var(--ink); }
-  ul.check li.done::before { background: var(--ink); }
-  ul.check li.done::after { content: ""; position: absolute; left: 1.25mm; top: 2.45mm; width: .9mm; height: 1.9mm; border: solid #fff; border-width: 0 .45mm .45mm 0; transform: rotate(45deg); }
-  .who { display: block; font: 6.8pt var(--mono); color: var(--muted); }
+  /* Checklists: a status dot per item, who does it on the right */
+  ul.check { list-style: none; padding-left: 0; margin: 0; }
+  ul.check li { display: flex; justify-content: space-between; gap: 6mm; padding: 1.5mm 0; margin: 0; border-bottom: .5pt solid var(--line); break-inside: avoid; }
+  ul.check li .state { white-space: normal; }
+  ul.check li .who { font-size: 7.6pt; color: var(--gray); white-space: nowrap; }
+  ul.check li.done { color: var(--gray); }
 
-  /* Closing: one full dark page */
-  .closing { page: dark; color: #fff; }
-  .closing h2 { font-size: 60pt; margin-top: 30mm; }
-  .closing .bar { background: #fff; margin: 4mm 0 10mm; }
-  .closing p { max-width: 150mm; }
-  .closing .contact { font-size: 17pt; line-height: 1.3; margin: 12mm 0 0; }
-  .closing .contact + .contact { margin-top: 6mm; }
-  .closing .mono { color: var(--dark-muted); margin-top: 12mm; }
-  .closing .sources { margin-top: 4mm; line-height: 1.6; }
+  /* Dark section: a compromised or exposed site */
+  .dark .gray, .dark .footnote, .dark th, .dark td.date, .dark td.label, .dark .kpis > div > span { color: var(--dark-gray); }
+  .dark h3, .dark .kpis div, .dark .finding { border-top-color: #fff; }
+  .dark th, .dark td { border-bottom-color: var(--dark-line); }
+  .dark .prio i { background: #4a4a4a; }
+  .dark .prio i.on { background: #fff; }
+  .dark .note { border-left-color: #fff; }
+  .dark .note.alert { border-left-color: var(--coral); }
+
+  /* Closing: dark page, contact at the bottom */
+  .closing { page: closing; color: #fff; height: 249mm; display: flex; flex-direction: column; justify-content: flex-end; }
+  .closing .contact { font-size: 15.5pt; line-height: 1.27; letter-spacing: -.01em; margin: 0; }
+  .closing .contact + .contact { margin-top: 6.5mm; }
 </style>
 </head>
 <body>
 
-<!-- Every component of the report appears once below; repeat verdicts, rows, findings, sections and list items as needed. -->
+<!-- Every component of the report appears once below; repeat sites, rows, findings, sections and list items as needed. -->
 
 <div class="cover">
   <div class="brand">SUPERHUIT</div>
   <div class="kind">Rapport d'incident · Confidentiel</div>
-  <div class="side">RAPPORT D'INCIDENT [MOIS AAAA] SUPERHUIT.CH</div>
-  <div class="name">
-    <h1>[Client]</h1>
-    <p class="subject">Failles PHP CVE&#8209;YYYY&#8209;NNNNN &amp; CVE&#8209;YYYY&#8209;NNNNN (« [nom usuel] »)</p>
-  </div>
+  <h1>[Client]</h1>
+  <p class="subject">Failles PHP CVE&#8209;YYYY&#8209;NNNNN &amp; CVE&#8209;YYYY&#8209;NNNNN (« [nom usuel] »)</p>
   <div class="topics">
     <div>[site 1]<sup>[état]</sup></div>
     <div>[site 2]<sup>[état]</sup></div>
-    <p>Une analyse des serveurs en lecture seule, du [dd.mm.yyyy] au [dd.mm.yyyy]. Les exposants indiquent l'état de chaque site au [dd.mm.yyyy].</p>
   </div>
-  <div class="bottom">
-    <div class="bar"></div>
-    <div><span>[site 1] · [site 2]</span><span>[Mois aaaa]</span></div>
-  </div>
+  <p class="foot">Une analyse des serveurs en lecture seule, du [dd.mm.yyyy] au [dd.mm.yyyy]. Les exposants indiquent l'état de chaque site au [dd.mm.yyyy].</p>
+  <p class="month">[Mois aaaa]</p>
 </div>
 
 <section style="break-before: auto">
@@ -185,23 +189,22 @@
   <div class="body">
     <p>[Ce qui fonde le verdict et ce qui reste ouvert.]</p>
   </div>
-  <div class="verdicts">
-    <div class="verdict">
-      <h4>[site]</h4>
-      <div class="where">[Environnement] · [Hébergement]</div>
-      <div class="row"><span>[Nom usuel]</span><span class="state s-ok">Aucune trace d'exploitation</span></div>
-      <div class="row"><span>Compromission</span><span class="state s-ok">Aucun indice</span></div>
-      <div class="row"><span>PHP corrigé</span><span class="state s-ok">Oui, depuis le [dd.mm hh:mm]</span></div>
-      <div class="row"><span>État au [dd.mm.yyyy]</span><span class="state s-warn">Sain, [action] à faire</span></div>
-      <p>[Raison principale en une ligne.]</p>
-    </div>
+  <div class="kpis">
+    <div><span>[Ce que compte le chiffre]</span><strong>[n]<em>[unité]</em></strong></div>
+    <div><span>[Ce que compte le chiffre]</span><strong>[n]<small>[,dd]</small></strong></div>
   </div>
-  <p class="muted">[Environnement non couvert et pourquoi, s'il y en a un.]</p>
-  <div class="figures">
-    <div><strong>[n]</strong><span>[ce que compte le chiffre]</span></div>
-  </div>
-  <div class="bar"></div>
-  <p class="mono">Établi le [dd.mm.yyyy] par [Auteur], superhuit · période analysée [dd.mm.yyyy] – [dd.mm.yyyy]</p>
+  <h3>Synthèse</h3>
+  <table class="synth">
+    <thead><tr><th style="width:31%">Contrôle</th><th>Résultat</th><th style="width:27%">État au [dd.mm.yyyy]</th></tr></thead>
+    <tbody>
+      <tr class="site"><td>[site]<small>[Environnement] · [Hébergement]</small></td><td>[Raison principale en une ligne.]</td><td><span class="state s-warn">Sain, [action] à faire</span></td></tr>
+      <tr><td class="check">[Nom usuel]</td><td>[Résultat chiffré]</td><td><span class="state s-ok">Aucune trace d'exploitation</span></td></tr>
+      <tr><td class="check">Compromission</td><td>[Résultat chiffré]</td><td><span class="state s-ok">Aucun indice</span></td></tr>
+      <tr><td class="check">PHP corrigé</td><td>[Version et preuve]</td><td><span class="state s-ok">Oui, depuis le [dd.mm hh:mm]</span></td></tr>
+    </tbody>
+  </table>
+  <p class="footnote">[Environnement non couvert et pourquoi, s'il y en a un.]</p>
+  <p class="footnote">Établi le [dd.mm.yyyy] par [Auteur], Superhuit · période analysée [dd.mm.yyyy] – [dd.mm.yyyy]</p>
 </section>
 
 <section>
@@ -217,10 +220,11 @@
 </section>
 
 <section>
-  <div class="head"><h2>Chronologie</h2></div>
+  <div class="head"><h2>Chronologie<sup>[n]</sup></h2></div>
   <p class="lead">[De la divulgation au dernier correctif sur les sites du client.]</p>
+  <h3>Événements<small>heure suisse</small></h3>
   <table>
-    <thead><tr><th style="width:22%">Date (heure suisse)</th><th>Événement</th></tr></thead>
+    <thead><tr><th style="width:20%">Date</th><th>Événement</th></tr></thead>
     <tbody>
       <tr><td class="date">[dd.mm.yyyy hh:mm]</td><td>[Événement]</td></tr>
     </tbody>
@@ -229,17 +233,17 @@
 </section>
 
 <section>
-  <div class="head"><h2>Périmètre et méthode</h2></div>
+  <div class="head"><h2>Périmètre<br>et méthode</h2></div>
   <p class="lead">L'analyse a été menée le [dd.mm.yyyy] par accès SSH en lecture seule ; rien n'a été modifié sur les serveurs.</p>
-  <p>Les heures sont données en heure suisse (CEST).</p>
+  <h3>Hébergements</h3>
   <table class="keep">
-    <thead><tr><th style="width:34%">Hébergement</th><th>Sites analysés</th></tr></thead>
     <tbody>
-      <tr><td>[Hébergement]</td><td>[Sites]</td></tr>
+      <tr><td class="label" style="width:31%">[Hébergement]</td><td>[Sites]</td></tr>
     </tbody>
   </table>
+  <h3>Contrôles<small>heure suisse (CEST)</small></h3>
   <table>
-    <thead><tr><th style="width:38%">Contrôle</th><th>Période / portée</th></tr></thead>
+    <thead><tr><th style="width:31%">Contrôle</th><th>Période / portée</th></tr></thead>
     <tbody>
       <tr><td>[Contrôle]</td><td>[Période ou portée]</td></tr>
     </tbody>
@@ -250,7 +254,7 @@
   </div>
 </section>
 
-<!-- One section per site; dark when the site is compromised or exposed. -->
+<!-- One section per site; add class="dark" when the site is compromised or exposed. -->
 <section class="dark">
   <div class="head"><h2>Analyse<br>[site]</h2><div class="prio"><i class="on"></i><i class="on"></i><i class="on"></i><span>Intervention urgente</span></div></div>
   <p class="lead">[Verdict du site en une phrase.]</p>
@@ -266,17 +270,22 @@
 </section>
 
 <section>
-  <div class="head"><h2>Autres constats</h2></div>
+  <div class="head"><h2>Autres constats<sup>[n]</sup></h2></div>
   <p class="lead">Ces points sont sans lien avec la faille, mais méritent d'être traités. [Aucun n'est encore corrigé | Un est corrigé | N sont corrigés] ; l'état de chacun figure en haut à droite.</p>
   <div class="findings">
     <div class="finding done">
-      <div class="top"><div class="num">1</div><span class="state s-done">Corrigé le [dd.mm]</span></div>
+      <div class="top"><div class="num">1</div><span class="state s-ok">Corrigé le [dd.mm]</span></div>
       <h4>[Constat traité]</h4>
       <p>[Description, sans chemin de fichier ni URL.]</p>
     </div>
     <div class="finding">
-      <div class="top"><div class="num">2</div><span class="state s-warn">Prévu le [dd.mm]</span></div>
-      <h4>[Constat ouvert]</h4>
+      <div class="top"><div class="num">2</div><span class="state s-warn">En partie corrigé</span></div>
+      <h4>[Constat en cours]</h4>
+      <p>[Description, sans chemin de fichier ni URL.]</p>
+    </div>
+    <div class="finding">
+      <div class="top"><div class="num">3</div><span class="state s-todo">Prévu le [dd.mm]</span></div>
+      <h4>[Constat à traiter]</h4>
       <p>[Description, sans chemin de fichier ni URL.]</p>
     </div>
   </div>
@@ -287,26 +296,26 @@
   <p class="lead">[Conclusion en une ou deux phrases.]</p>
   <h3>Déjà fait</h3>
   <ul class="check">
-    <li class="done">[Action réalisée]</li>
+    <li class="done"><span class="state s-ok">[Action réalisée]</span></li>
   </ul>
   <h3>Fortement recommandé</h3>
   <ul class="check">
-    <li>[Action]<span class="who">[qui]</span></li>
+    <li><span class="state s-warn">[Action]</span><span class="who">[qui]</span></li>
   </ul>
   <h3>Dans les prochaines semaines</h3>
   <ul class="check">
-    <li>[Action]<span class="who">[qui]</span></li>
+    <li><span class="state s-todo">[Action]</span><span class="who">[qui]</span></li>
   </ul>
+  <h3>Notre proposition</h3>
+  <div class="body">
+    <p>[Offre de réaliser les suivis qui reviennent à l'agence, avec l'estimation si elle est connue.]</p>
+  </div>
+  <p class="footnote" style="margin-top:6mm">Sources : <a href="[url]">[Source]</a> · <a href="[url]">[Source]</a></p>
 </section>
 
 <section class="closing">
-  <h2>Parlons-en.</h2>
-  <div class="bar"></div>
-  <p>[Offre de réaliser les suivis qui reviennent à l'agence, avec l'estimation si elle est connue.]</p>
   <p class="contact">+41 (0) 21 652 18 18<br>hello@superhuit.ch</p>
   <p class="contact">Rue des Terreaux 7,<br>1003 Lausanne,<br>Suisse</p>
-  <p class="mono">© [aaaa] Superhuit</p>
-  <p class="mono sources">Sources : <a href="[url]">[Source]</a> · <a href="[url]">[Source]</a></p>
 </section>
 
 </body>

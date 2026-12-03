@@ -6,7 +6,7 @@ argument-hint: [site URLs] [ssh host] [--no-estimates]
 
 # security-audit-light
 
-A **check-up** of a site, most often one the agency built and no longer maintains: what is fine, what to watch, what to fix, and what each fix costs. The client reads the report as an offer: they tick the actions they want and reply with their numbers. The deliverable is a client PDF built from [`template.html`](template.html).
+A **check-up** of a site, most often one the agency built and no longer maintains: what is fine, what to watch, what to fix, and what each fix costs. The client reads the report as an offer: they tick the actions they want and reply with their numbers. The deliverable is a client PDF built from [`template.html`](template.html), in the Superhuit house style it shares with `security-audit`; the earlier monochrome layout stays in the repository history (`git show 6f1dc37:security-audit-light/template.html`).
 
 Every probe is **passive** and **paced**: a GET or HEAD request of the kind a visitor's browser sends, at the pace set in [`CHECKS.md`](CHECKS.md#pace). Login attempts, form submissions and scanners belong to a signed engagement. When SSH still works, servers stay read-only, as in [`security-audit`](../security-audit/SKILL.md).
 
