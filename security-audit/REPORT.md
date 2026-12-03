@@ -33,11 +33,9 @@ In English: Summary, Overview, Context, Timeline, Events, Scope and method, Host
 
 The template's fixed labels in English: running header "<Client>, incident report · confidential"; cover "Incident report · Confidential", scope line "A read-only analysis of the servers, from <date> to <date>. The superscripts give each site's state on <date>."; states "compromised", "exposed", "safe"; Synthèse headers "Check", "Result", "State on <date>", and its rows "Compromise", "PHP patched"; finding statuses "Fixed on <date>", "Planned for <date>", "In progress, done by <date>", "With <who>", "Partly fixed"; "Prepared on <date> by <author>, Superhuit · period analysed <date> – <date>"; table headers "Date", "Event", "Check", "Period / scope"; subtitle suffixes "Swiss time", "Swiss time (CEST)"; notes "Status on our hosting." and "Residual risk."; "Sources:"; closing "Switzerland". In English, set `<html lang="en">` as well: `lang` drives hyphenation.
 
-<a id="verdict-per-site"></a>
-
 ## Synthèse
 
-The table under the summary's key figures, one `tbody` per site, so a site's rows never split across pages (the v1 and v2 layouts' verdict cards take their rows from [`REPORT-v2.md`](REPORT-v2.md#verdict-per-site)):
+The table under the summary's key figures, one `tbody` per site, so a site's rows never split across pages:
 
 - the **site row** (`tr class="site"`): the site, with its environment and hosting in its `<small>`; the main reason for its state in one line; and its state on the analysis date: `s-bad` "Compromis" or "Exposé", `s-warn` "Sain, <action> à faire", or `s-ok` "Sain".
 - then one **check row** each (`td class="check"`): the vulnerability's short name (exposure: "Non exposé", "Tentatives sans effet", "Aucune trace d'exploitation"), "Compromission", and "PHP corrigé" (with the date and time) or the stack's own patch. The result column gives the number or the proof; the state column says what it means: `s-bad` for compromised or exposed, `s-warn` for a result the logs cannot settle or a fix still pending, `s-ok` for safe.
