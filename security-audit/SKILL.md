@@ -1,12 +1,12 @@
 ---
 name: security-audit
 description: Audit a site for known vulnerabilities in its stack, hunt its servers' logs and files for exploitation, and deliver the client PDF report. Use when the user asks for a security audit or incident report, or whether a site is affected by a CVE.
-argument-hint: [CVE ids or technology] [ssh hosts] [--v1-layout]
+argument-hint: [CVE ids or technology] [ssh hosts] [--v2-layout | --v1-layout]
 ---
 
 # security-audit
 
-Answer two questions for every environment of the site (production, staging, any sibling site on the same hosting): **is it exposed** to a known vulnerability in its stack, and **is there evidence it was exploited**. The deliverable is a client-facing PDF built from [`template.html`](template.html), or from [`template-v1.html`](template-v1.html), the earlier blue layout, when `--v1-layout` is passed.
+Answer two questions for every environment of the site (production, staging, any sibling site on the same hosting): **is it exposed** to a known vulnerability in its stack, and **is there evidence it was exploited**. The deliverable is a client-facing PDF built from [`template.html`](template.html), in the Superhuit house style (Instrument Sans, status dots, a dark cover and closing page). Two earlier layouts stay for follow-up reports that must match one already delivered: [`template-v2.html`](template-v2.html), the monochrome one, with `--v2-layout`, and [`template-v1.html`](template-v1.html), the blue one, with `--v1-layout`.
 
 Servers stay **read-only**: read files, run read-only WP-CLI, and copy logs to your scratchpad. A write on a server (moving a file, logging users out, rotating a key) runs only when the user asks for that specific action; propose remediation work as its own session with a brief naming the one write it may perform.
 
@@ -25,7 +25,7 @@ Then ask, in one `AskUserQuestion`, only what is still unknown:
 - the report language;
 - the client's display name;
 - the audit folder, when the repo does not settle it;
-- the layout, when the audit folder holds an incident report in the v1 layout (a `Rapport-incident-*.html` or `Security-report-*.html` with a `kicker` class; check-up reports from `security-audit-light` do not count) and `--v1-layout` was not passed: the new layout by default, v1 for a follow-up report that must match it. When the audit folder is one of the questions, look in the folder once it is answered and ask the layout then.
+- the layout, when the audit folder holds an incident report (a `Rapport-incident-*.html` or `Security-report-*.html`; check-up reports from `security-audit-light` do not count) in an earlier layout and no layout flag was passed: v1 when it has a `kicker` class, v2 when its style does not name `Instrument Sans`. The current layout by default, the earlier one for a follow-up report that must match it. When the audit folder is one of the questions, look in the folder once it is answered and ask the layout then.
 
 **Done when:** every environment has an alias or a recorded "no access", and the window, language, client name, audit folder and layout are set.
 
