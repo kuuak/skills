@@ -81,6 +81,7 @@ Every string of the template, for a report in English:
 | Points à corriger, Points à surveiller, Contrôles en ordre | Points to fix, Points to watch, Checks in order |
 | N°, Point, Action, Catégorie (Synthèse) | No., Point, Action, Category |
 | [n] contrôles, détaillés dans « En ordre » | [n] checks, detailed under "In order" |
+| [n] points, détaillés dans « À surveiller » | [n] points, detailed under "To watch" |
 | Établi le [date] par [Auteur], Superhuit | Prepared on [date] by [Author], Superhuit |
 | Ce que nous avons constaté, Ce que cela implique, Action | What we found, What it means, Action |
 | Contrôle, Résultat | Check, Result |
