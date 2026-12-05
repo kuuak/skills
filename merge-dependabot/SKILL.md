@@ -145,9 +145,10 @@ git ls-remote --heads origin <branch-name>
 
 **If it exists → abort.** Tell the user which branch exists and ask them to either delete it or supply a different name via `/merge-dependabot batch <new-branch>`.
 
-Cut it from the fetched remote tip:
+Fetch each applicable PR's branch, which B2 diffs as `origin/<dep-branch>`, then cut the batch branch from the fetched remote tip:
 
 ```bash
+git fetch origin <dep-branch> <dep-branch> ...
 git checkout -b <branch-name> origin/<base>
 ```
 
