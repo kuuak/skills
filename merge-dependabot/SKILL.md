@@ -119,7 +119,7 @@ For each PR, in order:
    ```bash
    gh pr comment <n> --body "@dependabot rebase"
    ```
-   Dependabot pushes a new commit within a few minutes; wait until `headRefOid` changes, then continue.
+   Dependabot pushes a new commit within a few minutes; wait until `headRefOid` changes, then continue. It may instead close the PR (an earlier merge already brought the dependency up to date) or reply that it cannot rebase (someone else pushed to the branch): watch `state` and its reply comment too. Closed, declined, or no new commit after 15 minutes: record it as left for later and move on.
 2. **Wait for CI.** `gh pr checks <n> --watch` (run it in the background; it can take minutes). Right after a rebase the new commit may have no checks yet: give them a minute to appear. A failing check skips the PR: record the check name and move on. When the repo has no CI, run its checks yourself instead: check the PR out in a temporary worktree (`git fetch origin <headRefName>`, `git worktree add <tmp> origin/<headRefName>`), install from the lock file and run the repo's own checks as in B3, then remove the worktree. Never merge a PR nothing has checked.
 3. **Merge** with the repo's method (`--squash`, `--merge` or `--rebase`), deleting Dependabot's branch:
    ```bash
