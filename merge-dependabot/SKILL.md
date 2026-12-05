@@ -115,7 +115,7 @@ One yes from the user covers the whole list.
 
 For each PR, in order:
 
-1. **Rebase if needed.** When its state is `BEHIND` or `DIRTY` (re-read it with `gh pr view <n> --json mergeStateStatus,headRefOid`; the merge before it may have changed it), ask Dependabot to rebase:
+1. **Rebase if needed.** Re-read its state with `gh pr view <n> --json state,mergeStateStatus,headRefOid`; the merge before it may have changed it. Right after a merge GitHub reports `UNKNOWN` while it recomputes: re-read every few seconds until it settles. When it is `BEHIND` or `DIRTY`, ask Dependabot to rebase:
    ```bash
    gh pr comment <n> --body "@dependabot rebase"
    ```
@@ -125,6 +125,7 @@ For each PR, in order:
    ```bash
    gh pr merge <n> --squash --delete-branch
    ```
+   A refused merge (`BLOCKED` on a required review, say) skips the PR: record GitHub's reason and move on.
 
 ### D3 — Report and update
 
