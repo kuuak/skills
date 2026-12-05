@@ -67,7 +67,7 @@ gh pr diff <n> --name-only   # files the PR touches
 gh pr checks <n>             # CI state
 ```
 
-- **Files**: a Dependabot PR touches only manifests, lock files, or `.github/workflows/`. Any other file marks the PR **odd**: report it and leave it out.
+- **Files**: a Dependabot PR touches only the files its ecosystem manages: manifests and lock files, workflow and composite-action files under `.github/` for Actions, `Dockerfile`s and compose files for Docker, `.tf` files for Terraform, a submodule pointer for git submodules. Any other file marks the PR **odd**: report it and leave it out.
 - **CI**: passing, pending, or failing (name the failing check).
 - **State**: `mergeStateStatus` — `CLEAN`, or `BEHIND` / `DIRTY` (needs a rebase).
 
