@@ -1,41 +1,44 @@
 ---
 name: merge-dependabot
-description: Batch-apply open Dependabot PRs into a single branch. Handles npm, GitHub Actions, Composer, and other ecosystems. Applies minor/patch automatically; asks for confirmation on majors. Use when user says "merge dependabot PRs", "apply dependabot updates", "batch dependabot", "combine dependabot", or "squash dependabot PRs".
+description: Merge the open Dependabot PRs, either one by one after checking each (direct path) or applied together on one branch and PR (batch path). Handles npm, GitHub Actions, Composer, pip and other ecosystems; merges minor and patch bumps, asks about each major. Use when the user says "merge dependabot PRs", "apply dependabot updates" or "batch dependabot".
 ---
 
 # merge-dependabot
 
-Batch all open Dependabot PRs into a single branch, classifying each update by semver bump type and asking for confirmation on anything major or breaking.
+Land the open Dependabot PRs. Each update is classified by semver bump; majors need the user's yes. Then it takes one of two paths:
+
+- **Direct path**: merge Dependabot's own PRs, one at a time, each after its check passes. No new branch, no new PR.
+- **Batch path**: apply all updates on one branch, open one PR that closes the Dependabot PRs.
 
 ## Arguments
 
 ```
-/merge-dependabot [branch-name]
+/merge-dependabot [direct|batch] [branch-name]
 ```
 
-- `branch-name` — target branch (default: `chore/dependabot-updates`)
+- `direct` or `batch` — the path; when left out, Phase 4 picks it
+- `branch-name` — batch path only, the target branch (default: `chore/dependabot-updates`)
 
 ## Phase 1 — Preflight
 
 1. Confirm you are inside a git repository.
-2. Detect the base branch:
+2. Read the base branch from GitHub, which does not depend on git's language setting:
    ```bash
-   git remote show origin | grep 'HEAD branch' | awk '{print $NF}'
+   gh repo view --json defaultBranchRef -q .defaultBranchRef.name
    ```
-3. Check if `branch-name` already exists locally or remotely:
+   An empty result stops the run: report it rather than guess.
+3. Fetch it, so every later step works from the remote tip, not a local copy that may lag:
    ```bash
-   git branch --list <branch-name>
-   git ls-remote --heads origin <branch-name>
+   git fetch origin <base>
    ```
-   **If it exists → abort.** Tell the user which branch exists and ask them to either delete it or supply a different name via `/merge-dependabot <new-branch>`.
 
-## Phase 2 — Enumerate and classify
+## Phase 2 — Enumerate, classify and check
 
 Fetch all open Dependabot PRs:
 
 ```bash
 gh pr list --author "app/dependabot" --state open \
-  --json number,title,headRefName,baseRefName,labels
+  --json number,title,url,headRefName,baseRefName,mergeStateStatus,labels
 ```
 
 For each PR, extract the version bump from the title (standard format: `bump <pkg> from <old> to <new>` — some PRs list multiple packages; extract all pairs).
@@ -55,13 +58,24 @@ For packages at `0.x.y`: treat a `MINOR` bump as **major** (breaking changes are
 - `dependabot/github_actions/…` → GitHub Actions
 - `dependabot/composer/…` → Composer
 - `dependabot/pip/…` or `dependabot/poetry/…` → pip
-- Anything else → generic (cherry-pick strategy)
+- Anything else → generic
 
-**Output a classification table** before doing anything:
+**Check each PR**, so both paths start from the same facts:
 
-| PR | Package(s) | Old → New | Type | Ecosystem |
-|----|-----------|-----------|------|-----------|
-| #n | name | x.y.z → a.b.c | patch/minor/major | npm |
+```bash
+gh pr diff <n> --name-only   # files the PR touches
+gh pr checks <n>             # CI state
+```
+
+- **Files**: a Dependabot PR touches only manifests, lock files, or `.github/workflows/`. Any other file marks the PR **odd**: report it and leave it out.
+- **CI**: passing, pending, or failing (name the failing check).
+- **State**: `mergeStateStatus` — `CLEAN`, or `BEHIND` / `DIRTY` (needs a rebase).
+
+**Output a classification table** before doing anything, each PR number a link to its `url`:
+
+| PR | Package(s) | Old → New | Type | Ecosystem | CI | State |
+|----|-----------|-----------|------|-----------|----|-------|
+| [#n](url) | name | x.y.z → a.b.c | patch/minor/major | npm | pass | CLEAN |
 
 ## Phase 3 — Confirm majors
 
@@ -71,26 +85,83 @@ For each **major** bump, ask the user one at a time with the following context:
 - A one-sentence summary of what changed (check the PR body for release notes / breaking change callouts)
 - Your recommendation (skip or include)
 
-Wait for a yes/no answer before moving on to the next major. If approved, it will land in the same branch as the minor/patch updates.
+Wait for a yes/no answer before moving on to the next major. An approved major goes down the same path as the minor and patch updates.
 
-## Phase 4 — Create the branch
+## Phase 4 — Choose the path
+
+The **applicable PRs** are the minor and patch ones plus the approved majors, minus odd ones.
+
+- **None** → report the table and stop.
+- **One** → direct path. A batch PR for a single update is a copy of the PR Dependabot already opened.
+- **Path given as an argument** → that path.
+- **Two or more** → ask the user, with your recommendation:
+  - Recommend **direct** when the PRs touch different lock files, or there are three or fewer. Each keeps its release notes and closes as merged.
+  - Recommend **batch** when many PRs touch the same lock file. Each direct merge makes the rest conflict, so Dependabot rebases every one and CI runs again each time; the batch path runs CI once.
+
+## Direct path
+
+### D1 — Get the go-ahead
+
+Show the applicable PRs in merge order (patch, then minor, then major; one ecosystem at a time), with the repo's merge method:
 
 ```bash
-git checkout -b <branch-name> <base-branch>
+gh api repos/{owner}/{repo} --jq '{squash: .allow_squash_merge, merge: .allow_merge_commit, rebase: .allow_rebase_merge}'
+git log --oneline -10 origin/<base>   # "(#n)" subjects with no merge commits = squash
 ```
 
-## Phase 5 — Apply updates
+One yes from the user covers the whole list.
 
-Apply all confirmed PRs (minor + patch + approved majors). Strategy varies by ecosystem.
+### D2 — Merge each PR in turn
 
-### npm / yarn
+For each PR, in order:
+
+1. **Rebase if needed.** When its state is `BEHIND` or `DIRTY` (re-read it with `gh pr view <n> --json mergeStateStatus,headRefOid`; the merge before it may have changed it), ask Dependabot to rebase:
+   ```bash
+   gh pr comment <n> --body "@dependabot rebase"
+   ```
+   Dependabot pushes a new commit within a few minutes; wait until `headRefOid` changes, then continue.
+2. **Wait for CI.** `gh pr checks <n> --watch` (run it in the background; it can take minutes). A failing check skips the PR: record the check name and move on.
+3. **Merge** with the repo's method (`--squash`, `--merge` or `--rebase`), deleting Dependabot's branch:
+   ```bash
+   gh pr merge <n> --squash --delete-branch
+   ```
+
+### D3 — Report and update
+
+1. If the current checkout is on `<base>` with a clean tree, fast-forward it: `git pull --ff-only`.
+2. Report a table of every PR from Phase 2: merged (with the merge commit), skipped (major declined, odd, failing check name), or left for later.
+
+## Batch path
+
+### B1 — Create the branch
+
+Check the branch does not exist yet:
+
+```bash
+git branch --list <branch-name>
+git ls-remote --heads origin <branch-name>
+```
+
+**If it exists → abort.** Tell the user which branch exists and ask them to either delete it or supply a different name via `/merge-dependabot batch <new-branch>`.
+
+Cut it from the fetched remote tip:
+
+```bash
+git checkout -b <branch-name> origin/<base>
+```
+
+### B2 — Apply updates
+
+Apply every applicable PR. Strategy varies by ecosystem.
+
+#### npm / yarn
 
 The key insight: dependabot branches are often **stale** — they were cut from an older base commit and carry a large diff of unrelated work. **Never merge or cherry-pick the full branch.** Extract only the dependency changes.
 
 **Step 1 — Identify direct dep changes** (changes to `package.json` / `yarn.lock` that touch the `dependencies`/`devDependencies`/`overrides` fields):
 
 ```bash
-git diff $(git merge-base <base> origin/<dep-branch>) origin/<dep-branch> -- package.json
+git diff $(git merge-base origin/<base> origin/<dep-branch>) origin/<dep-branch> -- package.json
 ```
 
 If the diff touches `package.json`, apply that change to the working tree manually (edit the version string).
@@ -117,20 +188,20 @@ If a dependabot PR removes a package (e.g., `serialize-javascript` removed when 
 node -e "const l=require('./package-lock.json'); console.log(l.packages['node_modules/<pkg>']?.version ?? 'removed');"
 ```
 
-### GitHub Actions
+#### GitHub Actions
 
 Actions bumps only touch `.github/workflows/*.yml`. Extract the diff cleanly:
 
 ```bash
-git diff $(git merge-base <base> origin/<dep-branch>) origin/<dep-branch> -- .github/workflows/
+git diff $(git merge-base origin/<base> origin/<dep-branch>) origin/<dep-branch> -- .github/workflows/
 ```
 
 Apply the diff with `git apply` or by editing the file directly. Only the `uses:` line version strings should change.
 
-### Composer
+#### Composer
 
 ```bash
-git diff $(git merge-base <base> origin/<dep-branch>) origin/<dep-branch> -- composer.json
+git diff $(git merge-base origin/<base> origin/<dep-branch>) origin/<dep-branch> -- composer.json
 ```
 
 Apply the version change in `composer.json`, then regenerate the lock file:
@@ -139,34 +210,33 @@ Apply the version change in `composer.json`, then regenerate the lock file:
 composer update <vendor>/<package> --no-install
 ```
 
-### pip / Poetry / other
+#### pip / Poetry / other
 
 Extract the exact diff and apply it directly:
 
 ```bash
-git diff $(git merge-base <base> origin/<dep-branch>) origin/<dep-branch> -- requirements.txt pyproject.toml
+git diff $(git merge-base origin/<base> origin/<dep-branch>) origin/<dep-branch> -- requirements.txt pyproject.toml
 ```
 
 Apply with `git apply` or edit the file. For Poetry, run `poetry lock --no-update` afterwards to refresh `poetry.lock`.
 
-### Generic fallback
+#### Generic fallback
 
 For any ecosystem not listed above: extract the diff of only the manifest/lock files from the dependabot branch and apply it with `patch`. If the diff does not apply cleanly, flag the conflict to the user.
 
-## Phase 6 — Verify
+### B3 — Verify
 
-For npm: confirm the target versions landed in the lock file:
+1. Confirm the target versions landed. For npm:
+   ```bash
+   node -e "
+     const l = require('./package-lock.json');
+     ['pkg1','pkg2'].forEach(p => console.log(p, l.packages['node_modules/'+p]?.version));
+   "
+   ```
+   For other ecosystems: re-read the changed manifest and confirm the version strings match expectations.
+2. Install from the lock file (`npm ci`, `composer install`, …) and run the repo's own checks: the typecheck, lint and test commands its CI workflow runs (or its `package.json` scripts). A failure stops the run before the commit; report it.
 
-```bash
-node -e "
-  const l = require('./package-lock.json');
-  ['pkg1','pkg2'].forEach(p => console.log(p, l.packages['node_modules/'+p]?.version));
-"
-```
-
-For other ecosystems: re-read the changed manifest and confirm the version strings match expectations.
-
-## Phase 7 — Commit
+### B4 — Commit
 
 Stage only the dependency manifests and lock files:
 
@@ -186,11 +256,11 @@ chore(deps): apply dependabot minor/patch updates
 <Ecosystem>:
 - <package> <old> → <new> (minor)
 
-Closes: #<n> #<n> #<n>
+Closes #<n>, closes #<n>, closes #<n>
 Skipped: #<n> (<package> <old>→<new>, major — requires separate migration)
 ```
 
-## Phase 8 — Push and open draft PR
+### B5 — Push and open draft PR
 
 ```bash
 git push -u origin <branch-name>
@@ -205,6 +275,8 @@ Batch of Dependabot minor/patch updates applied to a single branch.
 |---------|--------|------|-----------|
 | name | old → new | patch | npm |
 
+Closes #n, closes #n
+
 ## Skipped
 
 | PR | Package | Reason |
@@ -217,7 +289,20 @@ Batch of Dependabot minor/patch updates applied to a single branch.
 EOF
 )" \
   --draft \
-  --base <base-branch>
+  --base <base>
 ```
 
 Return the PR URL to the user.
+
+### B6 — Merge and clean up (when the user asks)
+
+1. Confirm every check passes: `gh pr checks <pr>`.
+2. Mark it ready and merge it with the repo's method (see D1):
+   ```bash
+   gh pr ready <pr>
+   gh pr merge <pr> --squash --delete-branch
+   ```
+3. Confirm each Dependabot PR it closes reads `CLOSED`: `gh pr view <n> --json state`.
+4. Delete what is left: the local batch branch (`git branch -D <branch-name>` after switching to `<base>` and `git pull --ff-only`), and each closed Dependabot PR's branch still on the remote (`git ls-remote --heads origin 'dependabot/*'`, then `git push origin --delete <branch>`).
+
+When `gh pr ready` or a remote branch delete is refused, give the user the exact command to run.
