@@ -16,7 +16,7 @@ Land the open Dependabot PRs. Each update is classified by semver bump; majors n
 /merge-dependabot [direct|batch] [branch-name]
 ```
 
-- `direct` or `batch` — the path; when left out, Phase 4 picks it
+- `direct` or `batch` — the path when two or more PRs apply; when left out, Phase 4 picks it. A single PR always takes the direct path.
 - `branch-name` — batch path only, the target branch (default: `chore/dependabot-updates`)
 
 ## Phase 1 — Preflight
@@ -93,7 +93,7 @@ The **applicable PRs** are the minor and patch ones plus the approved majors, mi
 
 - **None** → report the table and stop.
 - **One** → direct path. A batch PR for a single update is a copy of the PR Dependabot already opened.
-- **Path given as an argument** → that path.
+- **Two or more, path given as an argument** → that path.
 - **Two or more** → ask the user, with your recommendation:
   - Recommend **direct** when the PRs touch different lock files, or there are three or fewer. Each keeps its release notes and closes as merged.
   - Recommend **batch** when many PRs touch the same lock file. Each direct merge makes the rest conflict, so Dependabot rebases every one and CI runs again each time; the batch path runs CI once.
