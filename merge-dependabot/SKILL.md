@@ -68,7 +68,7 @@ gh pr checks <n>             # CI state
 ```
 
 - **Files**: a Dependabot PR touches only the files its ecosystem manages: manifests and lock files, workflow and composite-action files under `.github/` for Actions, `Dockerfile`s and compose files for Docker, `.tf` files for Terraform, a submodule pointer for git submodules. Any other file marks the PR **odd**: report it and leave it out.
-- **CI**: passing, pending, or failing (name the failing check).
+- **CI**: passing, pending, failing (name the failing check), or none. With no CI, `gh pr checks` prints "no checks reported" and exits 1: that is none, not failing.
 - **State**: `mergeStateStatus` — `CLEAN`, or `BEHIND` / `DIRTY` (needs a rebase).
 
 **Output a classification table** before doing anything, each PR number a link to its `url`:
@@ -120,7 +120,7 @@ For each PR, in order:
    gh pr comment <n> --body "@dependabot rebase"
    ```
    Dependabot pushes a new commit within a few minutes; wait until `headRefOid` changes, then continue.
-2. **Wait for CI.** `gh pr checks <n> --watch` (run it in the background; it can take minutes). A failing check skips the PR: record the check name and move on.
+2. **Wait for CI.** `gh pr checks <n> --watch` (run it in the background; it can take minutes). Right after a rebase the new commit may have no checks yet: give them a minute to appear. A failing check skips the PR: record the check name and move on. When the repo has no CI, run its checks yourself instead: check the PR out in a temporary worktree (`git fetch origin <headRefName>`, `git worktree add <tmp> origin/<headRefName>`), install from the lock file and run the repo's own checks as in B3, then remove the worktree. Never merge a PR nothing has checked.
 3. **Merge** with the repo's method (`--squash`, `--merge` or `--rebase`), deleting Dependabot's branch:
    ```bash
    gh pr merge <n> --squash --delete-branch
