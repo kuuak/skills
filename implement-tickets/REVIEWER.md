@@ -33,13 +33,19 @@ Every finding carries a `file:line` and a concrete failure scenario (this input 
 
 ## 3. Fix
 
-For each blocker and should-fix: make the change, run the project's checks, and commit it alone as `fix(review): <finding>`. Push your commits on top of the branch, leaving its history intact so the author sees exactly what you changed. Nits go in the comment, unfixed.
+For each blocker and should-fix: make the change, run the project's checks, and commit it alone as `fix(review): <finding>`. Push your commits on top of the branch, leaving its history intact so the author sees exactly what you changed.
+
+Nits:
+
+- Fix a nit when all of these hold: it sits in the diff's own lines or right beside them; the fix changes no behaviour; and it is plainly wrong (typo, stale comment, dead code, unused import, misleading name) or breaks a convention the repo documents.
+- Every other nit stays in the comment, unfixed: matters of taste, refactors beyond the diff, renames that touch files the PR does not change.
+- Fixed nits go in one commit, `fix(review): nits`, and the comment table marks each `fixed in <sha>`.
 
 A fix that needs a product decision the ticket does not settle stays unfixed, marked **needs decision** with the question.
 
 **Public repos.** When `gh repo view --json visibility` says `PUBLIC`, your commits and comment are world-readable. A security finding someone could exploit appears in them only as a neutral line (`fix(review): harden input handling in <file>`, a table row with the same words and no Details entry); its scenario goes in your return alone, under **Security, held back**. An unfixed one makes the verdict `needs decision`.
 
-**Done when:** every blocker and should-fix is either fixed in a pushed commit or marked needs decision, and the checks pass on the final push.
+**Done when:** every blocker and should-fix is either fixed in a pushed commit or marked needs decision, every nit that meets the rule above is fixed in the pushed `fix(review): nits` commit, and the checks pass on the final push.
 
 ## 4. Comment
 
@@ -53,7 +59,8 @@ Post one comment with `gh pr comment <pr> --body-file <file>`. Use a plain comme
 | # | Severity | Finding | Location | Status |
 |---|----------|---------|----------|--------|
 | 1 | blocker | <one line> | `path:line` | fixed in <sha> |
-| 2 | nit | <one line> | `path:line` | not fixed |
+| 2 | nit | <one line> | `path:line` | fixed in <sha> |
+| 3 | nit | <one line> | `path:line` | not fixed |
 
 ### Details
 
