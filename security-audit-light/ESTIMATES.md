@@ -12,7 +12,7 @@ The catalog of actions the check-up offers, for step 4 of [`SKILL.md`](SKILL.md)
 ## Reading the ranges
 
 - A range covers a typical site; add the extra lines that apply.
-- **Our stacks:** the agency estimates WordPress and Next.js/React work. An action on any other stack (Drupal, another CMS or framework) reads "à discuter" ("to be discussed") in the hours column and stays out of the sums.
+- **Our stacks:** the agency estimates WordPress, Next.js/React, Nuxt and Strapi work. An action on any other stack (Drupal, another CMS or framework) reads "à discuter" ("to be discussed") in the hours column and stays out of the sums.
 - **Headless** (a WordPress backend behind a Next.js or other frontend): each upgrade is tested against the frontend too, so add the headless line where an action has one.
 - **Order:** plugin fixes that need a newer core come after the core upgrade; say so under the order table when it applies.
 - **Labels in parentheses** list examples: in the report, keep only the items this site's findings name.
@@ -37,7 +37,12 @@ The label is the report's wording in French; translate it for another language.
 | `unpatched-vuln` | Mesure de protection contre une faille sans correctif (désactivation, règle de pare-feu) et suivi du correctif | 0.5–2 | a vulnerability with no fixed release |
 | `php-upgrade` | Passage à une version de PHP maintenue | 1–3 where PHP is a hosting-panel setting (+1 per further app on the same server); 3–6 on a self-managed server or Docker image | PHP branch past or near end of support |
 | `next-upgrade` | Passage de Next.js à une version maintenue | 4–8 (+4–8 when it brings React 19 or an App Router migration) | Next.js major past end of support |
-| `js-deps` | Mise à jour des dépendances du frontend (Node, npm) | 2–6 | Node branch or npm packages with vulnerabilities, within the same framework major |
+| `nuxt-upgrade` | Passage de Nuxt à une version maintenue | 4–8 (plus the Vue and Nuxt module upgrades) | Nuxt major past end of support (such as Nuxt 3 → 4) |
+| `strapi-updates` | Mise à jour de Strapi dans sa version majeure, avec tests | 1–2 | a newer Strapi release in the same major |
+| `strapi-major` | Passage de Strapi à la version majeure actuelle | 6–12 | Strapi major past end of support |
+| `node-upgrade` | Passage de Node.js à une version maintenue | 1–3 | Node.js line past or near end of support, in the project or on a server the agency manages |
+| `js-deps` | Mise à jour des dépendances du frontend (Node, npm) | 2–6 | npm packages with vulnerabilities, within the same framework major |
+| `php-deps` | Mise à jour des dépendances PHP (Composer) | 1–4 | Composer packages with vulnerabilities in production dependencies (WordPress core, plugins and themes installed through Composer excluded) |
 
 ### Exposure and access
 
@@ -64,6 +69,9 @@ The label is the report's wording in French; translate it for another language.
 | `hosting-migration` | Migration vers un serveur ou une base de données maintenus | 2–4 (+1 per further site on the same hosting) | an OS or database past support that only a move fixes |
 | `email-auth` | Configuration SPF, DKIM et DMARC | 1–2 | missing or weak email authentication, SPF at the lookup limit |
 | `backups` | Mise en place des sauvegardes externes et test de restauration | 2–3 | no backups, or backups on the same server |
+| `backup-repair` | Remise en état des sauvegardes du serveur et contrôle de leurs copies hors site | 0.5–2 | on a server the agency manages: a dump or off-site copy older than 2 days, empty, or out of step with its source |
+| `os-upgrade` | Passage du serveur à une version maintenue d'Ubuntu | 4–8 | on a server the agency manages: Ubuntu at or within 3 months of its end of standard support |
+| `server-updates` | Mise à jour des paquets du serveur et redémarrage | 0.5–1 | on a server the agency manages: pending security updates, or a reboot pending |
 | `monitoring` | Surveillance de disponibilité et d'expiration du certificat | 0.5 | no warning before downtime or expiry |
 
 ### Incidents
