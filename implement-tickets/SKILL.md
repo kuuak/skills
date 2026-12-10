@@ -28,7 +28,7 @@ The subagents move each ticket through the labels `ready-for-agent` → `in-prog
 
 ## 2. Triage
 
-Spawn one **triage** subagent (`general-purpose`, `model: sonnet`, in the foreground) with the ticket numbers, the base branch, and this step's rules up to the table. It reads each ticket with its comments (`gh issue view <n> --json title,body,labels,comments`) and returns only the table below: the bodies stay in its context, not yours. For each ticket it writes the **acceptance criteria**: what must be true for it to close. When a ticket only describes a symptom, the criterion is "the symptom no longer reproduces". Flag each ticket that is:
+Spawn one **triage** subagent (`general-purpose`, `model: sonnet`, in the foreground) with the ticket numbers, the base branch, and this step's rules up to the table. It reads each ticket with its comments (`gh issue view <n> --json title,body,labels,comments`) and returns only the table below and the question for each ambiguous ticket: the bodies stay in its context, not yours. For each ticket it writes the **acceptance criteria**: what must be true for it to close. When a ticket only describes a symptom, the criterion is "the symptom no longer reproduces". Flag each ticket that is:
 
 - **ambiguous**: a criterion you cannot make checkable. It needs a question for the user.
 - **blocked**: another ticket that is still open must land first, even one in this set. It sits out this run. Blockers come from two sources: dependencies written in the body or comments ("blocked by #612", "depends on #580"), and GitHub's own "blocked by" relationships, which `gh issue view` omits:

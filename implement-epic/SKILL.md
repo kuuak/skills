@@ -53,7 +53,7 @@ Then look for the epic PR from an earlier run: `gh pr list --head <epic branch> 
 
 ## 3. Triage and order
 
-Spawn one **triage** subagent (`general-purpose`, `model: sonnet`, in the foreground) with the epic number, the open sub-issue numbers, and the **Dependencies**, **Overlap**, and **Ambiguous** rules below. It reads each open sub-issue with its comments (`gh issue view <n> --json title,body,labels,comments`) and returns only the order table: the bodies stay in its context, not yours. For each sub-issue it writes the **acceptance criteria**: what must be true for it to close. When a sub-issue only describes a symptom, the criterion is "the symptom no longer reproduces".
+Spawn one **triage** subagent (`general-purpose`, `model: sonnet`, in the foreground) with the epic number, the open sub-issue numbers, and the **Dependencies**, **Overlap**, and **Ambiguous** rules below. It reads each open sub-issue with its comments (`gh issue view <n> --json title,body,labels,comments`) and returns only the order table and the question for each ambiguous sub-issue: the bodies stay in its context, not yours. For each sub-issue it writes the **acceptance criteria**: what must be true for it to close. When a sub-issue only describes a symptom, the criterion is "the symptom no longer reproduces".
 
 Then it builds the **order**: for each sub-issue, the sub-issues that must land on the epic branch before it starts.
 
