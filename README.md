@@ -31,6 +31,26 @@ The skills drive GitHub through the `gh` CLI, so it needs to be installed and si
 
 The subagents track each ticket with four labels, created on first run when the repo lacks them: `ready-for-agent` → `in-progress` → `ready-for-review`, and `ready-for-human` when a ticket needs a decision only a person can make.
 
+## Subagents
+
+`implement-tickets`, `implement-epic` and `review-pr` pass a `model` on every subagent they start:
+
+| Role | Model |
+|---|---|
+| implementer | `sonnet` |
+| merger | `sonnet` |
+| reviewer (per PR and the epic reviewer) | `opus`: it is the quality gate, so it keeps the strongest model |
+| triage (reads the issue bodies, returns only the order table) | `sonnet` |
+| orchestrator / dispatcher | the session's own model |
+
+Each implementer, reviewer and merger ends with one line, followed only by its needs-decision questions verbatim, one per line:
+
+```
+PR <n> | <verdict or outcome> | held-back: none|<finding id>
+```
+
+Every other detail goes in the PR comment. A held-back security finding stays out of the PR and the issue: the line carries its id, and the orchestrator asks that subagent for the finding when it writes your report.
+
 ## License
 
 [MIT](LICENSE)

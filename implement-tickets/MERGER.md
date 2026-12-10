@@ -9,11 +9,12 @@ gh pr comment <pr> --body-file <file>   # what blocks the merge and what you fou
 gh issue edit <n> --remove-label ready-for-review --add-label ready-for-human
 ```
 
-Then return what blocks it.
+Then return the hand-back line (see **Return**) with what blocks it.
 
 ## Working rules
 
 - Open each file with the Read tool before you Edit or Write it: Edit refuses a file you have only seen through `cat` or `sed`.
+- Bound every read: find files with the Grep tool (file names first, then content with a limit) and open them with Read `offset`/`limit`, not `cat`, `sed -n` over a whole file, or `grep -r`; cap command output (`| head`, `--json` with `jq`, `git log --oneline -n <k>`); never re-read a file already in context.
 - The task list and wrap-up belong to the orchestrator: your return message is your whole output, so leave `update_plan` and `wrap_up` to it.
 - Return only once every background agent and command you started has finished: your return tells the orchestrator your work is done.
 
@@ -77,4 +78,14 @@ Then:
 
 ## Return
 
-`merged`, the merge commit SHA, and the counts of nits fixed and left. Or, when you handed back: what blocks the merge, and the worktree path.
+Your final message is one line of this shape:
+
+```
+PR <n> | <verdict or outcome> | held-back: none|<finding id>
+```
+
+- Merged: `PR <pr> | merged <sha>, <k> nits fixed, <k> left | held-back: none`.
+- Handed back: `PR <pr> | handed back | held-back: none`, then what blocks the merge on its own line, verbatim as in your PR comment.
+- Refused: `PR <pr> | blocked by branch protection | held-back: none` or `PR <pr> | merge not permitted | held-back: none`.
+
+Nothing else: every other detail is in the PR comment.

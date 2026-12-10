@@ -9,11 +9,12 @@ gh issue comment <n> --body-file <file>   # the question and what you found
 gh issue edit <n> --remove-label in-progress --add-label ready-for-human
 ```
 
-Then return the question with what you found.
+Then return the hand-back line (see **Return**) with the question.
 
 ## Working rules
 
 - Open each file with the Read tool before you Edit or Write it: Edit refuses a file you have only seen through `cat` or `sed`.
+- Bound every read: find files with the Grep tool (file names first, then content with a limit) and open them with Read `offset`/`limit`, not `cat`, `sed -n` over a whole file, or `grep -r`; cap command output (`| head`, `--json` with `jq`, `git log --oneline -n <k>`); never re-read a file already in context.
 - The task list and wrap-up belong to the orchestrator: your return message is your whole output, so leave `update_plan` and `wrap_up` to it.
 - Return only once every background agent and command you started has finished: your return tells the orchestrator your work is done.
 
@@ -44,7 +45,7 @@ Every later command runs inside this worktree. The main checkout and the other i
 
 Work test-first: for each criterion, write a test that goes **red** on the current code, then make the change that turns it **green**. A criterion no test can reach (copy, styling, config) gets a written verification instead, for the PR body.
 
-Keep the diff to what the ticket asks. Anything out of scope you notice goes in the PR body under **Noticed**, except a security weakness in a public repo (`gh repo view --json visibility`): that goes in your return alone.
+Keep the diff to what the ticket asks. Anything out of scope you notice goes in the PR body under **Noticed**, except a security weakness in a public repo (`gh repo view --json visibility`): give it an id (`S1`, `S2`…), keep it out of the PR and the ticket, and put the id in your return.
 
 **Done when:** every criterion maps to a green test or a written verification, and every check the project defines (lint, typecheck, tests, as its manifest or CI workflow runs them) passes.
 
@@ -56,4 +57,13 @@ Commit, push, and `gh pr create --draft --base <base> --body-file <file>`. The b
 
 ## Return
 
-The PR number and URL, the worktree's absolute path, one line per criterion saying how it is verified, and any security weakness you kept out of the PR body. Or, when you stopped early: the question, what you found, and the worktree path.
+Your final message is one line of this shape, and nothing else:
+
+```
+PR <n> | <verdict or outcome> | held-back: none|<finding id>
+```
+
+- After opening the PR: `PR <pr> | opened | held-back: none`, with the ids of any held-back weaknesses in place of `none` (`S1,S2`).
+- When you stopped early: `PR none | handed back | held-back: none` (or the ids), then the question on its own line, verbatim as you posted it on the ticket.
+
+Everything else (how each criterion is verified, what you found) is in the PR body or the ticket comment already. When the orchestrator later asks for a held-back finding by id, reply with that finding and its scenario alone.
