@@ -57,7 +57,7 @@ Commit, push, and `gh pr create --draft --base <base> --body-file <file>`. The b
 
 ## Return
 
-Your final message is one line of this shape, and nothing else:
+Your final message is one line of this shape:
 
 ```
 PR <n> | <verdict or outcome> | held-back: none|<finding id>
