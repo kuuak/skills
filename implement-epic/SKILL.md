@@ -16,11 +16,11 @@ Bound every read: find files with the Grep tool (file names first, then content 
 ## 1. Resolve the epic
 
 - `gh issue view <epic> --json number,title,state,labels`.
-- The sub-issues are the union of GitHub's sub-issues and the issues the epic's task list references (`- [ ] #612`), read without loading the rest of the body:
+- The sub-issues are the union of GitHub's sub-issues and the issues the epic's task list references (`- [ ] #612`, `- [ ] Fix login (#612)`, an issue URL), read from its task-list lines alone:
 
   ```bash
   gh api repos/{owner}/{repo}/issues/<epic>/sub_issues --paginate --jq '.[] | "\(.number) \(.state) \(.title)"'
-  gh issue view <epic> --json body -q .body | grep -oE '^\s*- \[[ xX]\] #[0-9]+'
+  gh issue view <epic> --json body -q .body | grep -E '^\s*[-*] \[[ xX]\] '
   ```
 
   A sub-issue with sub-issues of its own is expanded into its leaves. Closed sub-issues are already done.
