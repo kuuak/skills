@@ -89,4 +89,4 @@ Your final message is one line of this shape:
 PR <n> | <verdict or outcome> | held-back: none|<finding id>
 ```
 
-The middle field is the verdict with the counts from your table, e.g. `PR 12 | needs decision, 3 fixed, 1 open | held-back: S1`. List held-back ids comma-separated (`S1,S2`). Then, only when there are any, each needs-decision question on its own line, verbatim as in your comment. Nothing else: every other detail is in the PR comment. When the orchestrator later asks for a held-back finding by id, reply with that finding and its scenario alone.
+The middle field is the verdict with the counts from your table, `<verdict>, <k> fixed, <k> open, <k> needs decision`, e.g. `PR 12 | needs decision, 3 fixed, 1 open, 1 needs decision | held-back: S1`. List held-back ids comma-separated (`S1,S2`). Then, only when there are any, each needs-decision question on its own line, verbatim as in your comment. Nothing else: every other detail is in the PR comment. When the orchestrator later asks for a held-back finding by id, reply with that finding and its scenario alone.
