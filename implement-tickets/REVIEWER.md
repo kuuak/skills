@@ -7,6 +7,7 @@ Your prompt gives you a PR number, a ticket number, and a worktree path. Every c
 ## Working rules
 
 - Open each file with the Read tool before you Edit or Write it: Edit refuses a file you have only seen through `cat` or `sed`.
+- Bound every read: find files with the Grep tool (file names first, then content with a limit) and open them with Read `offset`/`limit`, not `cat`, `sed -n` over a whole file, or `grep -r`; cap command output (`| head`, `--json` with `jq`, `git log --oneline -n <k>`); never re-read a file already in context.
 - The task list and wrap-up belong to the orchestrator: your return message is your whole output, so leave `update_plan` and `wrap_up` to it.
 - Return only once every background agent and command you started has finished: your return tells the orchestrator your work is done.
 
@@ -43,7 +44,7 @@ Nits:
 
 A fix that needs a product decision the ticket does not settle stays unfixed, marked **needs decision** with the question.
 
-**Public repos.** When `gh repo view --json visibility` says `PUBLIC`, your commits and comment are world-readable. A security finding someone could exploit appears in them only as a neutral line (`fix(review): harden input handling in <file>`, a table row with the same words and no Details entry); its scenario goes in your return alone, under **Security, held back**. An unfixed one makes the verdict `needs decision`.
+**Public repos.** When `gh repo view --json visibility` says `PUBLIC`, your commits and comment are world-readable. A security finding someone could exploit appears in them only as a neutral line (`fix(review): harden input handling in <file>`, a table row with the same words and no Details entry); its scenario stays out of them: give it an id (`S1`, `S2`…) and put the id in your return. An unfixed one makes the verdict `needs decision`.
 
 **Done when:** every blocker and should-fix is either fixed in a pushed commit or marked needs decision, every nit that meets the rule above is fixed in the pushed `fix(review): nits` commit, and the checks pass on the final push.
 
@@ -78,4 +79,14 @@ gh pr ready <pr>
 gh issue edit <ticket> --remove-label in-progress --add-label ready-for-review
 ```
 
-**Done when:** the comment is posted, the PR is no longer a draft, and any ticket carries `ready-for-review` in place of `in-progress`. Return the comment URL, the count of findings fixed, open, and needing a decision, and any **Security, held back** findings with their scenarios.
+**Done when:** the comment is posted, the PR is no longer a draft, and any ticket carries `ready-for-review` in place of `in-progress`.
+
+## Return
+
+Your final message is one line of this shape:
+
+```
+PR <n> | <verdict or outcome> | held-back: none|<finding id>
+```
+
+The middle field is the verdict with the counts from your table, `<verdict>, <k> fixed, <k> open, <k> needs decision`, e.g. `PR 12 | needs decision, 3 fixed, 1 open, 1 needs decision | held-back: S1`. List held-back ids comma-separated (`S1,S2`). Then, only when there are any, each needs-decision question on its own line, verbatim as in your comment. Nothing else: every other detail is in the PR comment. When the orchestrator later asks for a held-back finding by id, reply with that finding and its scenario alone.
