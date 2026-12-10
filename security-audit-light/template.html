@@ -63,9 +63,13 @@
   .cover { page: cover; position: relative; width: 210mm; height: 297mm; background: var(--dark); color: #fff; overflow: hidden; }
   .cover .brand { position: absolute; top: 12.5mm; left: 16mm; font-size: 12.5pt; font-weight: 700; letter-spacing: -.01em; }
   .cover .kind { position: absolute; top: 13.5mm; right: 16mm; font-size: 6.8pt; color: var(--dark-gray); }
-  .cover h1 { position: absolute; top: 87mm; left: 15.5mm; right: 16mm; margin: 0; font-size: 66pt; font-weight: 400; line-height: .95; letter-spacing: -.035em; }
-  .cover .subject { position: absolute; top: 112mm; left: 16mm; right: 40mm; margin: 0; font-size: 9.3pt; color: var(--dark-gray); }
-  .cover .topics { position: absolute; top: 143mm; left: 16mm; right: 16mm; }
+  /* Title, subject and topics flow in one block, so a title on several lines pushes the rest down. */
+  .cover .title { position: absolute; top: 87mm; left: 15.5mm; right: 16mm; }
+  .cover h1 { margin: 0; font-size: 66pt; font-weight: 400; line-height: .95; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
+  .cover h1.long { font-size: 48pt; letter-spacing: -.03em; }
+  .cover h1.longer { font-size: 36pt; line-height: 1; letter-spacing: -.025em; }
+  .cover .subject { margin: 2.88mm 24mm 0 .5mm; font-size: 9.3pt; color: var(--dark-gray); }
+  .cover .topics { margin: 26.08mm 0 0 .5mm; }
   .cover .topics div { font-size: 23pt; line-height: 1.27; letter-spacing: -.01em; }
   .cover .topics sup { font-size: 7pt; margin-left: 1.2mm; vertical-align: 12pt; letter-spacing: 0; }
   .cover .foot { position: absolute; left: 16mm; right: 16mm; bottom: 24mm; margin: 0; font-size: 7.5pt; color: var(--dark-gray); }
@@ -159,12 +163,14 @@
 <div class="cover">
   <div class="brand">SUPERHUIT</div>
   <div class="kind">Check-up sécurité · Confidentiel</div>
-  <h1>[site]</h1>
-  <p class="subject">[Client]</p>
-  <div class="topics">
-    <div>À corriger<sup>[n]</sup></div>
-    <div>À surveiller<sup>[n]</sup></div>
-    <div>En ordre<sup>[n]</sup></div>
+  <div class="title">
+    <h1>[site]</h1>
+    <p class="subject">[Client]</p>
+    <div class="topics">
+      <div>À corriger<sup>[n]</sup></div>
+      <div>À surveiller<sup>[n]</sup></div>
+      <div>En ordre<sup>[n]</sup></div>
+    </div>
   </div>
   <p class="foot">Un regard sur la sécurité du site, depuis l'extérieur[ et sur le serveur en lecture seule]. Les exposants indiquent le nombre de points par catégorie.</p>
   <p class="month">[Mois aaaa]</p>
