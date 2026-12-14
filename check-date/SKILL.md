@@ -70,7 +70,7 @@ Each rule is a setting. Any failure gives **blocked**, listing every rule that f
 2. No start after `deploy_latest_start`.
 3. No deploy on the afternoon of a weekday in `deploy_blocked_weekday_afternoons` (ISO numbers, 1 = Monday, 5 = Friday).
 4. With `deploy_block_before_off`: no deploy on the last working day before time off or a public holiday.
-5. With `deploy_need_next_day`: the next working day must not be time off.
+5. With `deploy_need_next_day`: the next day in `working_days` (counted before removing time off and public holidays) must not be time off or a public holiday.
 
 A start time the **client explicitly asked for** (for example after their office hours) lifts rules 2 and 3 (the time-of-day rules) and nothing else. Record that in the reason.
 
