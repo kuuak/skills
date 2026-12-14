@@ -54,7 +54,7 @@ free = focus_hours − load
 - **Calendar**: read the user's own primary calendar for that day (`list_events`). Busy events count, including this skill's `Deploy · ` events, their buffers and `HOLD · ` events. Ignore events the user declined and all-day free/informational events. **Overlapping events merge into one block**: count the union of the time ranges, not the sum.
 - **Tasks**: ClickUp tasks assigned to the user (`clickup_filter_tasks`). A task belongs to the day of its **start date**, else its **effective due date** (a due date on a non-working day is the previous working day). It counts its time estimate; **no estimate counts as 1h**. Done and closed tasks do not count.
 - Only the user's own calendar and tasks count. Colleagues' deploys and tasks are out of scope.
-- Add the item being checked (its duration, a deploy's 30min buffer included) to the load before judging. A due date counts as its task's estimate (1h without one).
+- Add the item being checked (its duration, a deploy's 30min buffer included) to the load before judging. A due date counts as its task's estimate (1h without one), unless that task already counts on the day or has a start date (it then belongs to its start day and adds nothing here).
 
 Verdict from the day load as a share of `focus_hours`:
 
