@@ -84,7 +84,7 @@ Offer **2 to 3 slots**, each on a working day (step 2: not time off or a public 
 
 ### 6. Pick the verdict and the options
 
-- `blocked` if a deploy rule failed (step 4). It wins over `tight` and `over`.
+- `blocked` if a deploy or client meeting falls on a non-working day (step 2) or a deploy rule failed (step 4). It wins over `tight` and `over`.
 - else `over`, `tight` or `ok` from step 3.
 
 Always give the **next 3 free options**: the next 3 working days (or working day and time for deploys and meetings) after the requested one that would come out `ok` and pass every rule, with their load. For a plain `ok` you may still list them.
