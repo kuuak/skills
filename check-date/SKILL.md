@@ -78,14 +78,14 @@ Count existing deploys by the `Deploy · ` events on the primary calendar.
 
 ### 5. Meeting proposals
 
-Offer **2 to 3 slots**, each at least `meeting_min_notice` working days from now and only inside `meeting_hours`, free on the user's calendar (holds included, so a slot is never offered twice), with the day itself not `over`. Prefer days that are `ok`. Offer only these slots to the client. Each proposed slot is booked as a hold: see [BOOKING.md](BOOKING.md).
+Offer **2 to 3 slots**, each on a working day (step 2: not time off or a public holiday), at least `meeting_min_notice` working days from now and only inside `meeting_hours`, free on the user's calendar (holds included, so a slot is never offered twice), with the day itself not `over`. Prefer days that are `ok`. Offer only these slots to the client. Each proposed slot is booked as a hold: see [BOOKING.md](BOOKING.md).
 
 ### 6. Pick the verdict and the options
 
 - `blocked` if a deploy rule failed (step 4). It wins over `tight` and `over`.
 - else `over`, `tight` or `ok` from step 3.
 
-Always give the **next 3 free options**: the next 3 dates (or date and time for deploys and meetings) after the requested one that would come out `ok` and pass every rule, with their load. For a plain `ok` you may still list them.
+Always give the **next 3 free options**: the next 3 working days (or working day and time for deploys and meetings) after the requested one that would come out `ok` and pass every rule, with their load. For a plain `ok` you may still list them.
 
 ### 7. Answer
 
