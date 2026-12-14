@@ -15,7 +15,7 @@ Two modes:
 - `check` (default): read only. Writes nothing, deletes nothing, except the expired-holds cleanup in step 1.
 - `book`: after `ok`, after a `tight` or `over` the user accepts, or after the user says **force** on a `blocked`, create the event (see [BOOKING.md](BOOKING.md)).
 
-`/check-date setup` creates the config: see [SETUP.md](SETUP.md). If `~/.config/check-date/config.json` is missing, run setup before anything else.
+`/check-date setup` creates the config: see [SETUP.md](SETUP.md). If `~/.config/check-date/config.json` or the shared `~/.config/working-days/config.json` is missing, run setup before anything else.
 
 ## What it checks
 
