@@ -1,0 +1,15 @@
+# Cases
+
+Settings are the defaults, `focus_hours` is 6, working days Monday to Friday. These must give the verdict shown.
+
+| Case | Verdict | Why |
+|---|---|---|
+| A production deploy Tuesday 10:00; a deploy already booked Tuesday 09:00 to 10:00 | blocked | two deploys in one half-day (`deploy_max_per_half_day` 1) |
+| A production deploy Wednesday 16:30 | blocked | starts after `deploy_latest_start` 16:00 |
+| A production deploy Thursday 10:00; Friday is time off | blocked | `deploy_need_next_day`; Thursday is also the last working day before time off (`deploy_block_before_off`) |
+| A deploy at 17:00 that the client explicitly asked for, otherwise free day | ok | the client's start time lifts the time-of-day rule |
+| A due date on a day with 5h meetings and tasks, plus a task with no estimate (1h) and 6h focus | over | 6h is exactly 100% before the new item; with it 7h of 6h, above 100% |
+| A due date on a day with nothing planned | ok | 1h of 6h, 17% |
+| A due date on a day with 4h planned, adding a 1h task | tight | 5h of 6h, 83%, above `tight_at` |
+| A due date on Saturday | checked on Friday | previous working day |
+| A staging deploy | ok | not a deploy |
