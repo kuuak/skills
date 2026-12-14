@@ -11,5 +11,7 @@ Settings are the defaults, `focus_hours` is 6, working days Monday to Friday. Th
 | A due date on a day with 5h meetings and tasks, plus a task with no estimate (1h) and 6h focus | over | 6h is exactly 100% before the new item; with it 7h of 6h, above 100% |
 | A due date on a day with nothing planned | ok | 1h of 6h, 17% |
 | A due date on a day with 4h planned, adding a 1h task | tight | 5h of 6h, 83%, above `tight_at` |
+| A production deploy on a Saturday | blocked | non-working day; the next 3 free working-day options are returned |
+| A client meeting requested on a public holiday | blocked | non-working day |
 | A due date on Saturday | checked on Friday | previous working day |
 | A staging deploy | ok | not a deploy |

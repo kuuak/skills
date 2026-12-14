@@ -36,11 +36,13 @@ A **deploy** is any production change that can break a live site: code deploy, s
 
 ### 1. Load settings and clean up holds
 
-Read the settings (see [SETUP.md](SETUP.md) for where each comes from) and the time-off list. Then delete every `HOLD · ` event on the primary calendar older than `hold_expiry` working days, but only events this skill created (see [BOOKING.md](BOOKING.md): they carry the marker in the description). Never delete any other event.
+Read the settings and the shared working-days file with its time off (see [SETUP.md](SETUP.md)). Then delete every `HOLD · ` event on the primary calendar older than `hold_expiry` working days, but only events this skill created (see [BOOKING.md](BOOKING.md): they carry the marker in the description). Never delete any other event.
 
 ### 2. Normalise the date
 
 A due date on a non-working day (not in `working_days`, time off or a public holiday) is checked against the **previous working day**. Say so in the reason.
+
+A **deploy or a client meeting requested on a non-working day** (not in `working_days`, a day off or a public holiday) is **blocked**: nothing is written unless the user says force, and the next 3 free options are returned.
 
 ### 3. Compute the day load
 

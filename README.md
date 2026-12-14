@@ -18,7 +18,7 @@ Claude Code skills for working through tickets (GitHub issues) with subagents: e
 
 ### check-date settings
 
-`working_days` and `focus_hours` are read from `~/.config/daily-routine/config.json` when it exists (otherwise `/check-date setup` asks for them); time off comes from the same `Off work` list daily-routine uses. Everything else is in `~/.config/check-date/config.json`, created by `/check-date setup`:
+`working_days`, `focus_hours` and time off come from the shared file `~/.config/working-days/config.json` (below); `/check-date setup` reuses it when it exists, never overwrites it, and creates it when it is missing. Everything else is in `~/.config/check-date/config.json`, created by `/check-date setup`. A deploy or client meeting on a non-working day is blocked; a due date on one is checked on the previous working day.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -35,6 +35,21 @@ Claude Code skills for working through tickets (GitHub issues) with subagents: e
 A start time the client explicitly asked for lifts only the time-of-day deploy rules. Staging and preview deploys are not deploys. Add this line to your global `~/.claude/CLAUDE.md` so every session uses it:
 
 > Before proposing or setting any date, meeting slot or deploy window, run `check-date`; client-facing slot proposals use only the options it returns.
+
+### Shared working-days file
+
+`~/.config/working-days/config.json` is not tied to any one skill: any skill may read it, and none should overwrite it without asking.
+
+```json
+{
+  "working_days": [1, 2, 3, 4, 5],
+  "focus_hours": 6,
+  "time_off": ["2026-12-24", "2026-12-28..2027-01-01"],
+  "public_holidays": ["2026-12-25"]
+}
+```
+
+`working_days` are ISO weekday numbers (1 = Monday), `focus_hours` the hours of focused work per working day, `time_off` days off as `YYYY-MM-DD` or inclusive ranges `start..end`, `public_holidays` dates in the same form.
 
 ## Install
 

@@ -4,9 +4,8 @@
 
 ## Where each setting lives
 
-- `working_days` and `focus_hours`: read from `~/.config/daily-routine/config.json` when it exists, so they live in one place. If that file does not exist, ask the user for both and store them in check-date's own file.
-- **Time off** (and public holidays): the same source the daily-routine skill uses, its `Off work` list. Read it the way daily-routine does; if it cannot be reached, ask the user for the days off in the next 4 weeks and say the check may miss some.
-- Everything else lives in `~/.config/check-date/config.json`.
+- `working_days`, `focus_hours` and time off (days off, ranges, public holidays): the shared file `~/.config/working-days/config.json` (shape in the README). Setup reuses it when it exists and **never overwrites it**. When it is missing, setup asks the user for the values and creates it.
+- Everything else lives in `~/.config/check-date/config.json`, which holds only check-date's own settings.
 
 ## Defaults
 
@@ -38,4 +37,4 @@
 
 `meeting_min_notice` and `hold_expiry` are in working days. `deploy_blocked_weekday_afternoons` holds ISO weekday numbers (`[5]` for someone who works Fridays and does not want Friday afternoon deploys).
 
-When `~/.config/daily-routine/config.json` does not exist, the file also holds `working_days` (ISO numbers, e.g. `[1,2,3,4,5]`) and `focus_hours` (hours of focused work per day), asked for during setup. Ask the user whether to change any default, and write the file.
+Ask the user whether to change any default, and write the file.
