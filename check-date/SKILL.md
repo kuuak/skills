@@ -1,7 +1,7 @@
 ---
 name: check-date
 description: Check a due date, a client meeting slot or a production deploy window against the user's calendar, ClickUp tasks and deploy rules before it is set or promised, and return ok, tight, over or blocked with the next 3 free options. Use before proposing or setting any date, meeting slot or deploy window, or when the user runs /check-date.
-argument-hint: [setup | check | book | report] [date [time]] [deploy|meeting|due|email-due] [duration] [client] [force], or report {first day} {last day}
+argument-hint: [setup | check | book] [date [time]] [deploy|meeting|due|email-due] [duration] [client] [force], or report {first day} {last day}
 ---
 
 # check-date
