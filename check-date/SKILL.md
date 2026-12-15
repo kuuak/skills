@@ -113,7 +113,7 @@ Worked cases that must come out right are in [CASES.md](CASES.md).
 2. Run step 1 (settings, expired-holds cleanup).
 3. Keep each day of the range that is in `working_days` and is not time off or a public holiday. Print nothing for the other days. If no day is kept, stop with a clear message that the range holds no working day, and no other output.
 4. For each kept day, compute load, `focus_hours` and the status exactly as step 3 does: merged calendar events, ClickUp estimates, `tight_at`. Add nothing for an item being checked. The status is `ok`, `tight` or `over`; `report` never prints `blocked`.
-5. For each kept day that has at least one `Deploy · ` event, list every deploy rule of step 4 that the existing `Deploy · ` events break (rules 1 to 5). Rule 2 uses each deploy's start time. Rules 4 and 5 apply only if the day has a deploy. A day with no deploy, or no broken rule, gets `none`.
+5. For each kept day that has at least one `Deploy · ` event, list every deploy rule of step 4 that the existing `Deploy · ` events break (rules 1 to 5). Rule 2 uses each deploy's start time. A deploy whose description has a line starting `Client time:` (written by `book`, see [BOOKING.md](BOOKING.md)) skips rules 2 and 3; every other rule still applies to it. Rules 4 and 5 apply only if the day has a deploy. A day with no deploy, or no broken rule, gets `none`.
 6. Print one line per kept day, in date order:
 
 ```

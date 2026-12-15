@@ -25,4 +25,5 @@ Settings are the defaults, `focus_hours` is 6, working days Monday to Friday. Th
 | Tuesday: deploys booked 09:00 to 10:00 and 10:30 to 11:30, each with its 30min buffer, nothing else | `{Tuesday}: 3 / 6 (ok); deploy rules: 2 deploys in the morning` |
 | Wednesday: 5h of meetings and tasks, no deploy | `{Wednesday}: 5 / 6 (tight); deploy rules: none` |
 | Thursday: a deploy booked 16:30 to 17:30 with its buffer; Friday is time off | `{Thursday}: 1.5 / 6 (ok); deploy rules: deploy starts after 16:00, deploy before time off, next working day is time off` |
+| Monday: a deploy booked 17:00 to 18:00 with its buffer, description has `Client time: client asked for 17:00` | `{Monday}: 1.5 / 6 (ok); deploy rules: none` |
 | Friday is time off; Saturday and Sunday | no line |
