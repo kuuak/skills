@@ -120,4 +120,10 @@ Worked cases that must come out right are in [CASES.md](CASES.md).
 {YYYY-MM-DD}: {load} / {focus_hours} ({ok|tight|over}); deploy rules: {each broken rule, e.g. 2 deploys in the morning} | none
 ```
 
-Load and `focus_hours` are in hours. Separate several broken rules with `, `.
+Load and `focus_hours` are in hours. Separate several broken rules with `, `. Name each broken rule with these words, so the line reads the same on every run:
+
+1. `{n} deploys in the morning`, `{n} deploys in the afternoon`, `overlapping deploys`
+2. `deploy starts after {deploy_latest_start}`
+3. `deploy on a {weekday} afternoon`
+4. `deploy before time off`
+5. `next working day is time off`
