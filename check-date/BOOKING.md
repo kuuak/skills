@@ -4,7 +4,7 @@
 
 ## Deploy
 
-1. Event `Deploy · {client} · {what}`, busy, at the checked start for the checked duration (1h if none was given). The description holds the task link.
+1. Event `Deploy · {client} · {what}`, busy, at the checked start for the checked duration (1h if none was given). The description holds the task link. When the client gave the start time, it also holds the line `Client time: {reason}` (for example `Client time: client asked for 18:00`); `report` reads it.
 2. Right after it, a 30min busy buffer event `Deploy buffer · {client}`, with the same task link.
 3. Both descriptions end with the line `Created by check-date`.
 
