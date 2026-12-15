@@ -109,9 +109,9 @@ Worked cases that must come out right are in [CASES.md](CASES.md).
 
 `check-date report {first day} {last day}`: dates are `YYYY-MM-DD`, both inclusive. daily-routine calls it for its **Next 7 days** line. It takes no kind, duration, client or force, and writes nothing except the expired-holds cleanup of step 1.
 
-1. Validate. Stop with a clear message, and no other output, if a date is not `YYYY-MM-DD`, if `first day` is after `last day`, or if the range holds no working day. Say which case it is.
+1. Validate. Stop with a clear message, and no other output, if a date is not `YYYY-MM-DD` or if `first day` is after `last day`. Say which case it is.
 2. Run step 1 (settings, expired-holds cleanup).
-3. Keep each day of the range that is in `working_days` and is not time off or a public holiday. Print nothing for the other days.
+3. Keep each day of the range that is in `working_days` and is not time off or a public holiday. Print nothing for the other days. If no day is kept, stop with a clear message that the range holds no working day, and no other output.
 4. For each kept day, compute load, `focus_hours` and the status exactly as step 3 does: merged calendar events, ClickUp estimates, `tight_at`. Add nothing for an item being checked. The status is `ok`, `tight` or `over`; `report` never prints `blocked`.
 5. For each kept day that has at least one `Deploy · ` event, list every deploy rule of step 4 that the existing `Deploy · ` events break (rules 1 to 5). Rule 2 uses each deploy's start time. Rules 4 and 5 apply only if the day has a deploy. A day with no deploy, or no broken rule, gets `none`.
 6. Print one line per kept day, in date order:
