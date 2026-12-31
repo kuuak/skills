@@ -84,7 +84,7 @@ Start from the verdicts: `--drop` each **Close**, **Remove me** and **Reassign**
 - A task with a start date moves as a whole: its start and due dates shift by the same number of working days. When the new start date is today or later, give `--move` that start date, not the due date: that is the day the task will count on.
 - A task longer than `focus_hours` fits no day: propose splitting it.
 - Work with no room left in the range gets no invented date: name it with its hours, and offer a run over more weeks.
-- A task with a `Deploy · ` event moves with its event. Run `check-date check` rules on the new deploy slot, without booking it.
+- A task with a `Deploy · ` event moves with its event. Run `check-date check` rules on the new deploy slot, without booking it, and move the event and its buffer in a copy of `events.json` for the runs below ([LOAD.md](../check-date/LOAD.md#script)). The decision line gives the new slot.
 
 Run the script once more with **every** drop and move together, and show the table again. A `REFUSED` line means the plan is not finished.
 
@@ -110,6 +110,7 @@ Take only the approved numbers. A number the user did not mention is not approve
 3. **Write**:
    - Closing: use a status that exists on the task's list (`expand_statuses`).
    - Moving a task with a start date: move the start date by the same number of working days as the due date.
+   - Moving a task with a `Deploy · ` event: move that event and its buffer to the approved slot too, only when `check-date` created them.
    - Remove me: take only the user off the assignees.
    - Deleting an event: only a `Deploy · ` event and its buffer that `check-date` created and whose task is closed, or an expired `HOLD · ` one, each approved ([check-date's BOOKING.md](../check-date/BOOKING.md)).
 4. **Re-read everything written** and compare it with what was approved.

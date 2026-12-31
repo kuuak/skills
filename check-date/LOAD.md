@@ -63,5 +63,6 @@ It reads the settings itself and prints one line per working day, the tasks behi
 
 - `--extra <day>=<hours>` adds an item being checked.
 - `--move <task id>=<day>` and `--drop <task id>` recompute with a change. A `REFUSED` line means the target day is over, a day off, today, or outside the range. `<day>` is the day the work lands on by the rules above: the task's new start date when that is today or later, else its new due date.
+- `--move` and `--drop` change tasks only: a `Deploy · ` event and its buffer stay on their day. To recompute with those moved or deleted, change them in a copy of `events.json` and pass the copy.
 - `--hours <task id>=<hours>` counts the task for the hours really left instead of its estimate, in this run only.
 - `--json` prints the same result as JSON.
