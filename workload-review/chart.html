@@ -19,7 +19,7 @@ for (let t = Date.parse(DATA.from); t <= Date.parse(DATA.to); t += 864e5) {
   days.push({k, wd, v: DATA.load[k], off: off && off[2], we: wd % 6 === 0, dm: k.slice(8) + '.' + k.slice(5, 7)});
 }
 const work = days.filter(d => d.v), L = 28, R = 628, S = (R - L) / days.length, BW = Math.min(20, S - 4);
-const peak = Math.max(10, ...work.flatMap(d => d.v)), H = 100 / peak, panels = ['Now', 'With moves'].slice(0, work[0].v.length);
+const peak = Math.max(10, ...work.flatMap(d => d.v)), H = 100 / peak, panels = ['Now', 'With moves'].slice(0, work.length ? work[0].v.length : 1);
 const last = 134 + 150 * (panels.length - 1), say = d => panels.map((n, p) => `${n.toLowerCase()} ${d.v[p]}h`).join(', ');
 days.forEach((d, i) => d.x = L + i * S);
 const bar = (x, y, base, c) => { const r = Math.max(0, Math.min(3, base - y, BW / 2)); return `<path d="M${x} ${base}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + BW - r}Q${x + BW} ${y} ${x + BW} ${y + r}V${base}Z" fill="${c}"/>`; };
