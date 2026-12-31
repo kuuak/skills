@@ -18,6 +18,7 @@ free = focus_hours − load
 - A task in one of the `waiting_statuses` (default `client validation`) does not count: the client has it.
 - A parent with open subtasks and no estimate of its own does not count: its subtasks do.
 - A task and its own `Deploy · ` event on the same day are the same work: the longer of the two counts, not the sum. The event's description links the task.
+- A task that starts on a day off, today or later, is on no day: the script lists it.
 - An overdue task is on no day until it gets a new date.
 
 **Status**, from the load as a share of `focus_hours`: `ok` up to `tight_at` (default 80%), `tight` above it and up to 100%, `over` above 100%.
