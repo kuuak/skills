@@ -34,13 +34,12 @@ These tasks need evidence before a verdict:
 - **overdue**, or a start date passed with no progress
 - **stale**: not updated for `stale_after_days` days
 - **unclear**: undated, no estimate on something that looks large, or a status that does not match the dates
-- **due within the range and proposed for a new date**: its description may hold a constraint
 
 Group them by client and give each group to a Sonnet subagent (`model: sonnet`), several in one message, with the brief of [EVIDENCE.md](EVIDENCE.md). Keep only the lines they return.
 
 Find security tasks the user could lose sight of with one more query: open tasks with no assignee, in the lists where the user has an open task, whose name or description speaks of security (`sécu`, `secu`, `CVE`, `vulnérab`, `XSS`, `2FA`, `secret`, `patch`). Read the names before listing them: `secu` also matches product names.
 
-**Done when** every task in the four groups has a returned line, or is named as not checked with the reason.
+**Done when** every task in the three groups has a returned line, or is named as not checked with the reason.
 
 ## 3. Sort
 
@@ -71,7 +70,13 @@ Show:
 2. **Table**: one row per week, one column per working day, `load / focus_hours`, days above `focus_hours` in bold, days off as `off`.
 3. **Blocked**: tasks waiting on someone other than a client validation, with their day and hours. They are still in the load: say what each day comes to without them.
 4. **Wrong sizes**: tasks with no estimate that are probably bigger than 1h, and estimates that no longer match the hours left, with a suggested one. Show the table a second time with these sizes (`--hours`) when they change a day's status.
-5. **Traps**: old start dates, due dates and start dates on days off, overdue tasks with their total hours, and `Deploy · ` events whose task is closed.
+5. **Traps**: old start dates, due dates and start dates on days off, overdue tasks with their total hours, and `Deploy · ` events whose task is closed. For those events, take the task ids from the links in the descriptions that have `Created by check-date`, and look the tasks up, since `tasks.json` holds open tasks only:
+
+   ```sql
+   SELECT id, name, status, status_type FROM cu.core.task WHERE id IN (<task ids>)
+   ```
+
+   A `status_type` of `closed` or `done` is closed. An event that links several tasks counts as closed only when all of them are. A task the query does not return is a question for the user, not a closed task.
 
 **Done when** every working day of the range has a number, and every trap the script lists is shown.
 
@@ -79,6 +84,7 @@ Show:
 
 Start from the verdicts: `--drop` each **Close**, **Remove me** and **Reassign**. Then, for each day above `focus_hours`, and for each task that needs a date, move work to a free day with `--move`.
 
+- Before moving a task that has no evidence line from step 2, read its description and comments: they may hold a constraint.
 - Move the lowest priority first, and work with a client date or a go-live last. Respect every constraint of step 3 and every dependency.
 - Aim for days that end at or below `tight_at`. Never propose a move onto a day that ends above `focus_hours`.
 - A task with a start date moves as a whole: its start and due dates shift by the same number of working days. When the new start date is today or later, give `--move` that start date, not the due date: that is the day the task will count on.

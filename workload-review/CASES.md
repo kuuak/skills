@@ -25,3 +25,4 @@
 | The user approves "1, 3", and 2 was to free the day that 3 fills | recompute, say the day is over, ask before writing 3 |
 | At write time the task has a new due date set by a colleague | left as it is, reported |
 | A `Deploy · ` event with no `Created by check-date` line, task closed | never deleted |
+| A `Deploy · ` event that links two closed tasks and an open one | kept: its work is not finished |
