@@ -81,6 +81,7 @@ Start from the verdicts: `--drop` each **Close**, **Remove me** and **Reassign**
 
 - Move the lowest priority first, and work with a client date or a go-live last. Respect every constraint of step 3 and every dependency.
 - Aim for days that end at or below `tight_at`. Never propose a move onto a day that ends above `focus_hours`.
+- A task with a start date moves as a whole: its start and due dates shift by the same number of working days. When the new start date is today or later, give `--move` that start date, not the due date: that is the day the task will count on.
 - A task longer than `focus_hours` fits no day: propose splitting it.
 - Work with no room left in the range gets no invented date: name it with its hours, and offer a run over more weeks.
 - A task with a `Deploy · ` event moves with its event. Run `check-date check` rules on the new deploy slot, without booking it.

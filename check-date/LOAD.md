@@ -62,6 +62,6 @@ python3 -I ~/.claude/skills/check-date/scripts/load.py --today <YYYY-MM-DD> --fr
 It reads the settings itself and prints one line per working day, the tasks behind it, then the tasks it counted differently or left out. Check its `input:` line against the number of rows and events you fetched. Use its numbers as they come.
 
 - `--extra <day>=<hours>` adds an item being checked.
-- `--move <task id>=<day>` and `--drop <task id>` recompute with a change. A `REFUSED` line means the target day is over, a day off, today, or outside the range.
+- `--move <task id>=<day>` and `--drop <task id>` recompute with a change. A `REFUSED` line means the target day is over, a day off, today, or outside the range. `<day>` is the day the work lands on by the rules above: the task's new start date when that is today or later, else its new due date.
 - `--hours <task id>=<hours>` counts the task for the hours really left instead of its estimate, in this run only.
 - `--json` prints the same result as JSON.

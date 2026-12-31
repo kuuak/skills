@@ -20,7 +20,7 @@
 |---|---|
 | Tuesday 8 / 6, Wednesday 5 / 6, a 2h task to move | not Wednesday (7 / 6): the next day that ends at 6 or below |
 | Two 2h tasks, both moved to a day at 3 / 6 | refused: together they end at 7 / 6 |
-| A task from Monday to Wednesday moved to end on Thursday | the start moves to Tuesday |
+| A task from Monday to Wednesday moved to end on Thursday | the start moves to Tuesday, and `--move` gets Tuesday: the load lands there |
 | An 8h task | split it: no day holds it |
 | The user approves "1, 3", and 2 was to free the day that 3 fills | recompute, say the day is over, ask before writing 3 |
 | At write time the task has a new due date set by a colleague | left as it is, reported |
