@@ -20,6 +20,7 @@
 | `meeting_min_notice` | 1 working day |
 | `hold_expiry` | 5 working days |
 | `tight_at` | `80%` |
+| `waiting_statuses` | `["client validation"]` |
 
 ```json
 {
@@ -31,10 +32,11 @@
   "meeting_hours": [["09:00", "12:00"], ["14:00", "17:00"]],
   "meeting_min_notice": 1,
   "hold_expiry": 5,
-  "tight_at": 0.8
+  "tight_at": 0.8,
+  "waiting_statuses": ["client validation"]
 }
 ```
 
-`meeting_min_notice` and `hold_expiry` are in working days. `deploy_blocked_weekday_afternoons` holds ISO weekday numbers (`[5]` for someone who works Fridays and does not want Friday afternoon deploys).
+`meeting_min_notice` and `hold_expiry` are in working days. `waiting_statuses` are the ClickUp statuses in which a task waits on the client and adds no load; a config without the key uses the default. `deploy_blocked_weekday_afternoons` holds ISO weekday numbers (`[5]` for someone who works Fridays and does not want Friday afternoon deploys).
 
 Ask the user whether to change any default, and write the file.
