@@ -1,0 +1,63 @@
+<h2 class="sr-only" id="sum">Load per day</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:8px;font-size:12px;color:var(--text-secondary)" id="key"></div>
+<div id="wrap" style="position:relative"><div id="plot"></div><div id="tip" style="position:absolute;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;background:var(--surface-2);color:var(--text-primary);border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:4px 8px;font-size:12px"></div></div>
+<script>
+const DATA = {
+  from: '2026-03-02', to: '2026-03-19', limit: 6,
+  off: [['2026-03-09', '2026-03-12', 'Holiday']],
+  load: {'2026-03-02':[8,6],'2026-03-03':[4,5],'2026-03-04':[7,6],'2026-03-05':[3,5],'2026-03-16':[5,5],'2026-03-17':[6.5,6],'2026-03-18':[2,2.5],'2026-03-19':[0,0]}
+};
+const mode = document.documentElement.dataset.mode;
+const dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const [BLUE, ORANGE, GRID, AXIS, OFF] = dark ? ['#338ced', '#e76624', '#303030', '#474747', '#424242'] : ['#257de0', '#f47230', '#e7e7e7', '#c2c2c2', '#d9d9d9'];
+const WEEKEND = 'var(--bg-neutral)', lim = DATA.limit;
+document.getElementById('key').innerHTML = [[BLUE, `Up to ${lim}h`], [ORANGE, `Above ${lim}h`], [OFF, 'Day off'], [WEEKEND, 'Weekend']].map(([c, t]) => `<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:${c}"></span>${t}</span>`).join('');
+const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], days = [];
+for (let t = Date.parse(DATA.from); t <= Date.parse(DATA.to); t += 864e5) {
+  const d = new Date(t), k = d.toISOString().slice(0, 10), wd = d.getUTCDay();
+  const off = DATA.off.find(o => k >= o[0] && k <= o[1]);
+  days.push({k, wd, v: DATA.load[k], off: off && off[2], we: wd % 6 === 0, dm: k.slice(8) + '.' + k.slice(5, 7)});
+}
+const work = days.filter(d => d.v), L = 28, R = 628, S = (R - L) / days.length, BW = Math.min(20, S - 4);
+const peak = Math.max(10, ...work.flatMap(d => d.v)), H = 100 / peak, panels = ['Now', 'With moves'].slice(0, work[0].v.length);
+const last = 134 + 150 * (panels.length - 1), say = d => panels.map((n, p) => `${n.toLowerCase()} ${d.v[p]}h`).join(', ');
+days.forEach((d, i) => d.x = L + i * S);
+const bar = (x, y, base, c) => { const r = Math.max(0, Math.min(3, base - y, BW / 2)); return `<path d="M${x} ${base}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + BW - r}Q${x + BW} ${y} ${x + BW} ${y + r}V${base}Z" fill="${c}"/>`; };
+let s = '';
+panels.forEach((name, p) => {
+  const base = 134 + 150 * p, limY = base - lim * H;
+  s += `<text class="th" x="0" y="${base - 120}">${name}</text>`;
+  days.filter(d => !d.v).forEach(d => s += `<rect x="${d.x}" y="${base - 105}" width="${S}" height="105" fill="${d.we ? WEEKEND : OFF}"/>`);
+  for (let h = 0; h <= peak; h += 5) s += `<line x1="${L}" x2="${R}" y1="${base - h * H}" y2="${base - h * H}" stroke="${h ? GRID : AXIS}"/><text class="ts" x="${L - 6}" y="${base - h * H + 4}" text-anchor="end">${h}</text>`;
+  DATA.off.forEach(o => {
+    let run = [], r = [];
+    days.forEach(d => { run = d.k >= o[0] && d.k <= o[1] && !d.we ? [...run, d] : []; if (run.length > r.length) r = run; });
+    if (r.length * S >= 50) s += `<text class="ts" style="fill:var(--text-primary)" x="${r[0].x + r.length * S / 2}" y="${base - 25}" text-anchor="middle">${o[2]}</text>`;
+  });
+  work.forEach(d => {
+    const v = d.v[p], x = d.x + (S - BW) / 2;
+    s += v > lim ? `<rect x="${x}" y="${limY + 2}" width="${BW}" height="${lim * H - 2}" fill="${BLUE}"/>` + bar(x, base - v * H, limY, ORANGE) : bar(x, base - v * H, base, BLUE);
+  });
+  s += `<line x1="${L}" x2="${R}" y1="${limY}" y2="${limY}" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="ts" x="${R + 4}" y="${limY + 4}">${lim}h limit</text>`;
+  if (S >= 11) work.filter(d => d.v[p] > lim).forEach(d => s += `<text class="ts" style="font-size:11px;fill:var(--text-primary)" x="${d.x + S / 2}" y="${base - d.v[p] * H - 4}" text-anchor="middle">${d.v[p]}</text>`);
+});
+const monday = days.findIndex(d => d.wd === 1);
+days.forEach((d, i) => {
+  if (S >= 11) s += `<text class="ts" style="font-size:11px" x="${d.x + S / 2}" y="${last + 16}" text-anchor="middle">${names[d.wd][0]}</text>`;
+  if (d.wd === 1 || (!i && monday * S >= 34)) s += `<text class="ts" x="${d.x}" y="${last + 34}">${d.dm}</text>`;
+  s += `<rect data-i="${i}" x="${d.x}" y="20" width="${S}" height="${last}" fill="transparent"/>`;
+});
+const plot = document.getElementById('plot'), tip = document.getElementById('tip'), wrap = document.getElementById('wrap');
+document.getElementById('sum').textContent = 'Load per day. ' + panels.map((n, p) => `${n}: ${work.filter(d => d.v[p] > lim).length} days above ${lim} hours`).join('. ');
+plot.innerHTML = `<svg viewBox="0 0 680 ${last + 42}" width="100%" role="img"><title>Load per day</title><desc>${work.map(d => `${d.dm}: ${say(d)}`).join('; ')}</desc>${s}</svg>`;
+plot.addEventListener('pointermove', e => {
+  const i = e.target.dataset && e.target.dataset.i;
+  if (i === undefined) { tip.style.visibility = 'hidden'; return; }
+  const d = days[i], b = wrap.getBoundingClientRect();
+  tip.textContent = `${names[d.wd]} ${d.dm}: ` + (d.v ? say(d) : d.we ? 'weekend' : (d.off || 'day off').toLowerCase());
+  tip.style.left = Math.max(0, Math.min(e.clientX - b.left + 12, b.width - tip.offsetWidth)) + 'px';
+  tip.style.top = Math.max(0, e.clientY - b.top - 34) + 'px';
+  tip.style.visibility = 'visible';
+});
+plot.addEventListener('pointerleave', () => tip.style.visibility = 'hidden');
+</script>

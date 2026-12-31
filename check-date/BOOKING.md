@@ -13,7 +13,7 @@
 1. Each proposed slot (2 to 3) becomes a busy event `HOLD · {client}` on the primary calendar, with the description `Created by check-date` and the proposal date. Do it as soon as the slots are proposed, so the same slot is never offered twice.
 2. When the client picks a slot, rename that hold to the meeting title (drop `HOLD · `, no attendees unless the user asks) and **delete the client's other holds**.
 3. Holds older than `hold_expiry` working days are deleted on the next run.
-4. **Only events titled `HOLD · ` whose description has `Created by check-date` are ever deleted.** Never delete anything else, even if it looks like a hold.
+4. **Only events titled `HOLD · ` whose description has `Created by check-date` are ever deleted**, with one exception: `workload-review` may delete a `Deploy · ` event and its `Deploy buffer · ` that carry the same line, once their task is closed and the user has approved that deletion. Never delete anything else, even if it looks like a hold.
 
 ## Due dates
 

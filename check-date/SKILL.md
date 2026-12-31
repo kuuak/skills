@@ -37,7 +37,7 @@ A **deploy** is any production change that can break a live site: code deploy, s
 
 ### 1. Load settings and clean up holds
 
-Read the settings and the shared working-days file with its time off (see [SETUP.md](SETUP.md)). Then delete every `HOLD · ` event on the primary calendar older than `hold_expiry` working days, but only events this skill created (see [BOOKING.md](BOOKING.md): they carry the marker in the description). Never delete any other event.
+Read the settings and the shared working-days file with its time off (see [SETUP.md](SETUP.md)). Then delete every `HOLD · ` event on the primary calendar older than `hold_expiry` working days, but only events this skill created (see [BOOKING.md](BOOKING.md): they carry the marker in the description). This cleanup never deletes any other event.
 
 ### 2. Normalise the date
 
@@ -47,23 +47,11 @@ A **deploy or a client meeting requested on a non-working day** (not in `working
 
 ### 3. Compute the day load
 
-For the day being checked, in hours:
+[LOAD.md](LOAD.md) has the rules, the queries and the script that applies them. Fetch the data from the checked day through 10 working days later, so step 6 can read its options from the same run.
 
-```
-load = meetings + deploys (with their buffers) + task estimates
-free = focus_hours − load
-```
+Add the item being checked with `--extra` (its duration, a deploy's 30min buffer included). A due date counts as its task's estimate (1h without one), unless that task already counts on the day or has a start date from today on (it then belongs to its start day and adds nothing here).
 
-- **Calendar**: read the user's own primary calendar for that day (`list_events`). Busy events count, including this skill's `Deploy · ` events, their buffers and `HOLD · ` events. Ignore events the user declined and all-day free/informational events. **Overlapping events merge into one block**: count the union of the time ranges, not the sum.
-- **Tasks**: ClickUp tasks assigned to the user (`clickup_filter_tasks`). A task belongs to the day of its **start date**, else its **effective due date** (a due date on a non-working day is the previous working day). It counts its time estimate; **no estimate counts as 1h**. Done and closed tasks do not count.
-- Only the user's own calendar and tasks count. Colleagues' deploys and tasks are out of scope.
-- Add the item being checked (its duration, a deploy's 30min buffer included) to the load before judging. A due date counts as its task's estimate (1h without one), unless that task already counts on the day or has a start date (it then belongs to its start day and adds nothing here).
-
-Verdict from the day load as a share of `focus_hours`:
-
-- `ok`: at or below `tight_at` (default 80%)
-- `tight`: above `tight_at`, up to 100%
-- `over`: above 100%
+The day's status is the verdict: `ok`, `tight` or `over`.
 
 ### 4. Apply the deploy rules (deploys only)
 
@@ -112,7 +100,7 @@ Worked cases that must come out right are in [CASES.md](CASES.md).
 1. Validate. Stop with a clear message, and no other output, if a date is not `YYYY-MM-DD` or if `first day` is after `last day`. Say which case it is.
 2. Run step 1 (settings, expired-holds cleanup).
 3. Keep each day of the range that is in `working_days` and is not time off or a public holiday. Print nothing for the other days. If no day is kept, stop with a clear message that the range holds no working day, and no other output.
-4. For each kept day, compute load, `focus_hours` and the status exactly as step 3 does: merged calendar events, ClickUp estimates, `tight_at`. Add nothing for an item being checked. The status is `ok`, `tight` or `over`; `report` never prints `blocked`.
+4. For each kept day, take load, `focus_hours` and the status from one run of the script over the range ([LOAD.md](LOAD.md)). Add nothing for an item being checked. The status is `ok`, `tight` or `over`; `report` never prints `blocked`.
 5. For each kept day that has at least one `Deploy · ` event, list every deploy rule of step 4 that the existing `Deploy · ` events break (rules 1 to 5). Rule 2 uses each deploy's start time. A deploy whose description has a line starting `Client time:` (written by `book`, see [BOOKING.md](BOOKING.md)) skips rules 2 and 3; every other rule still applies to it. Rules 4 and 5 apply only if the day has a deploy. A day with no deploy, or no broken rule, gets `none`.
 6. Print one line per kept day, in date order:
 

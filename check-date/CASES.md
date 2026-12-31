@@ -16,6 +16,20 @@ Settings are the defaults, `focus_hours` is 6, working days Monday to Friday. Th
 | A due date on Saturday | checked on Friday | previous working day |
 | A staging deploy | ok | not a deploy |
 
+## Load
+
+Today is Monday. Each case is alone on its day.
+
+| Case | Counts |
+|---|---|
+| A 4h task due Thursday, started last month | 4h on Thursday |
+| A 2h task due Thursday, starting Wednesday | 2h on Wednesday |
+| A 6h task in `client validation`, due Thursday | nothing |
+| A parent with 3 open subtasks and no estimate, due Thursday | nothing; its subtasks count on their own days |
+| A 1h task due Thursday; its deploy event Thursday 10:00 to 11:00, plus the 30min buffer | 1.5h: the event is longer |
+| A 3h task due Thursday; the same deploy event | 3h: the estimate is longer |
+| A task due last Friday | nothing; listed as overdue |
+
 ## Report
 
 `report` from Monday to Sunday, same settings. Each case must print the line shown for its day.
